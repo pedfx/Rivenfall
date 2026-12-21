@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Rivenfall Idle RPG</title>
+  <meta name="theme-color" content="#090807" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rivenfall" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=MedievalSharp&family=Alegreya:wght@500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #050504;
+      --bg-deep: #020202;
+      --panel: #0b0a09;
+      --panel-alt: #12100d;
+      --panel-hi: #1b1813;
+      --border: #3d3225;
+      --border-gold: #9a7b3e;
+      --text: #efe4ce;
+      --muted: #a99a82;
+      --gold: #c9a24b;
+      --gold-hi: #f5c542;
+      --green: #639e67;
+      --green-hi: #4ade80;
+      --red: #e07a6e;
+      --purple: #a882c4;
+      --accent: #6e9ec2;
+      --font-title: 'MedievalSharp', Georgia, serif;
+      --font-ui: 'Alegreya', Georgia, serif;
+      --font-num: 'Chakra Petch', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 14.5px;
+      line-height: 1.38;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Fullscreen Game Iframe Host */
+    #game-host {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #090807;
+      display: none;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    #game-host.active {
+      display: block;
+    }
+
+    #game-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #050504;
+    }
+
+    /* Subtle Draggable Floating Cloud/Shell Button while playing */
+    #shell-fab {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 58px);
+      right: 8px;
+      z-index: 40;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-gold);
+      background: rgba(11, 10, 9, 0.78);
+      color: var(--gold);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      padding: 0;
+      font-size: 14px;
+    }
+
+    #shell-fab.visible {
+      display: flex;
+    }
+
+    #shell-fab .fab-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid #090807;
+      background: var(--purple);
+    }
+
+    #shell-fab .fab-dot.ok { background: var(--green-hi); }
+    #shell-fab .fab-dot.busy { background: var(--gold-hi); }
+    #shell-fab .fab-dot.err { background: var(--red); }
+
+    /* Shell Overlay / Launcher UI */
+    #shell-overlay {
+      position: relative;
+      z-index: 50;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(201, 162, 75, 0.08) 0%, transparent 48%),
+        var(--bg);
+      padding:
+        calc(env(safe-area-inset-top, 0px) + 12px)
+        12px
+        calc(env(safe-area-inset-bottom, 0px) + 22px);
+    }
+
+    #shell-overlay.as-modal {
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(5, 5, 4, 0.96);
+    }
+
+    #shell-overlay.hidden {
+      display: none;
+    }
+
+    .shell-wrap {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shell-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 2px solid var(--border-gold);
+      border-radius: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-title);
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--gold-hi);
+      line-height: 1.1;
+    }
+
+    .brand .sub {
+      font-family: var(--font-num);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.gold-border {
+      border-color: var(--border-gold);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sec-title {
+      font-family: var(--font-title);
+      font-size: 15px;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge.ok { border-color: var(--green); color: var(--green-hi); background: rgba(99, 158, 103, 0.12); }
+    .badge.warn { border-color: var(--gold); color: var(--gold-hi); background: rgba(201, 162, 75, 0.12); }
+    .badge.err { border-color: var(--red); color: var(--red); background: rgba(224, 122, 110, 0.12); }
+    .badge.purple { border-color: var(--purple); color: var(--purple); background: rgba(168, 130, 196, 0.12); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    button {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--panel-hi);
+      border: 1.5px solid #544534;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: filter 0.12s, border-color 0.12s;
+    }
+
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:active:not(:disabled) { filter: brightness(0.92); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.sm {
+      font-size: 12.5px;
+      padding: 5px 8px;
+    }
+
+    button.gold {
+      background: linear-gradient(180deg, #b88a35 0%, #87601c 100%);
+      border-color: var(--gold-hi);
+      color: #120d05;
+      font-family: var(--font-num);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    button.primary {
+      background: #223b57;
+      border-color: var(--accent);
+      color: #f3ede0;
+    }
+
+    button.success {
+      background: #23472b;
+      border-color: var(--green);
+      color: #eef5e8;
+    }
+
+    button.danger {
+      background: #611d1d;
+      border-color: var(--red);
+      color: #f8ede3;
+    }
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-gold);
+      border-radius: 9px;
+      padding: 12px 10px;
+      text-align: center;
+      background: rgba(201, 162, 75, 0.05);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .dropzone.dragover {
+      background: rgba(201, 162, 75, 0.16);
+      border-color: var(--gold-hi);
+    }
+
+    .dropzone strong {
+      color: var(--gold-hi);
+      font-size: 14.5px;
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .file-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 7px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-num);
+      font-size: 11px;
+      min-width: 0;
+    }
+
+    .file-pill.present {
+      border-color: rgba(99, 158, 103, 0.55);
+      background: rgba(99, 158, 103, 0.08);
+    }
+
+    .file-pill.missing {
+      border-color: rgba(224, 122, 110, 0.4);
+      opacity: 0.78;
+    }
+
+    .file-pill .fname {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .file-pill .fmeta {
+      flex-shrink: 0;
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .file-pill.present .fmeta { color: var(--green-hi); }
+    .file-pill.missing .fmeta { color: var(--red); }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field label {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: var(--bg-deep);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: var(--font-num);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .save-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .save-box .sb-title {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .save-box .sb-line {
+      font-family: var(--font-num);
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .save-box .sb-muted {
+      font-family: var(--font-num);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    details {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-family: var(--font-num);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    details[open] summary {
+      margin-bottom: 8px;
+    }
+
+    #shell-log {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: var(--font-num);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+      max-height: 115px;
+      overflow-y: auto;
+    }
+
+    #shell-log .log-line {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 2px 0;
+    }
+
+    #shell-log .log-line:last-child { border-bottom: none; }
+
+    #boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #050504;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #boot-splash.open { display: flex; }
+    #boot-splash img { width: 56px; height: 56px; image-rendering: pixelated; }
+    #boot-splash strong { font-family: var(--font-title); font-size: 20px; color: var(--gold-hi); font-weight: 400; }
+    #boot-splash span { font-family: var(--font-num); font-size: 12px; color: var(--muted); }
+
+    @media (max-width: 390px) {
+      .file-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Game Host -->
+  <div id="game-host">
+    <iframe id="game-frame" title="Rivenfall Idle RPG"></iframe>
+  </div>
+
+  <!-- Subtle Draggable Shell/Cloud Button (shown while playing) -->
+  <button id="shell-fab" type="button" title="Abrir Casca / Cloud Save" aria-label="Abrir Casca e Cloud Save">
+    ☁
+    <span class="fab-dot" id="fab-dot"></span>
+  </button>
+
+  <!-- Quick Boot Splash (during auto-sync + launch) -->
+  <div id="boot-splash">
+    <img src="./icon.svg" alt="Rivenfall" />
+    <strong>Rivenfall Idle RPG</strong>
+    <span id="boot-splash-msg">Carregando arquivos locais...</span>
+  </div>
+
+  <!-- Shell Launcher & Settings Overlay -->
+  <div id="shell-overlay">
+    <div class="shell-wrap">
+      <div class="shell-header">
+        <div class="brand">
+          <img src="./icon.svg" alt="Rivenfall" />
+          <div>
+            <h1>Rivenfall Shell</h1>
+            <div class="sub">Arquivos 100% locais • Save online via Gist privado</div>
+          </div>
+        </div>
+        <span class="badge" id="hdr-files-badge">0/13</span>
+      </div>
+
+      <!-- Primary Launch Controls -->
+      <div class="card gold-border">
+        <div class="grid-2" id="launch-btn-row">
+          <button type="button" class="gold" id="btn-launch" disabled>▶ Jogar Agora</button>
+          <button type="button" class="primary" id="btn-return" style="display:none;">↩ Voltar ao Jogo</button>
+        </div>
+        <div class="grid-2">
+          <label class="toggle-row">
+            <span>Abrir direto</span>
+            <input type="checkbox" id="chk-auto-launch" />
+          </label>
+          <label class="toggle-row">
+            <span>Auto-Sync Gist</span>
+            <input type="checkbox" id="chk-auto-sync" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Card 1: Local Game Files (IndexedDB) -->
+      <div class="card">
+        <div class="row-between">
+          <span class="sec-title">1. Arquivos do Jogo (Só neste aparelho)</span>
+          <span class="badge purple" id="storage-size-badge">0 KB</span>
+        </div>
+        <div class="hint">
+          Envie os arquivos do jogo para o <strong>IndexedDB</strong> local. Nada do código vai para o GitHub.
+          Para atualizar depois, basta subir só o arquivo alterado — nomes como <code>style_9.css</code> ou <code>ui_core_7.js</code> são renomeados automaticamente.
+        </div>
+
+        <input type="file" id="file-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.png,.jpg,.webp" style="display:none;" />
+        <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none;" />
+
+        <div class="dropzone" id="dropzone">
+          <strong>+ Selecionar / Atualizar Arquivos</strong>
+          <span class="hint">Toque para escolher 1 ou todos os 13 arquivos (ou arraste aqui)</span>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="sm" id="btn-pick-folder">📁 Escolher Pasta (PC)</button>
+          <button type="button" class="sm danger" id="btn-clear-files">🗑 Limpar Arquivos</button>
+        </div>
+
+        <div class="file-grid" id="file-checklist"></div>
+      </div>
+
+      <!-- Card 2: Cloud Save via Private GitHub Gist -->
+      <div class="card">
+        <div class="row-between">
+          <span class="sec-title">2. Save Online (Gist Privado)</span>
+          <span class="badge" id="cloud-status-badge">Não configurado</span>
+        </div>
+        <div class="hint">
+          O Gist ID e o Token ficam salvos <strong>apenas neste aparelho</strong> (<code>localStorage</code>) e sincronizam a chave <code>rivenfall_idle_v10</code>.
+        </div>
+
+        <div class="field">
+          <label for="inp-gist-id">Gist ID ou URL completa do Gist</label>
+          <input type="text" id="inp-gist-id" placeholder="Ex.: a1b2c3d4e5... ou https://gist.github.com/..." autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="inp-token">GitHub Token (escopo: gist)</label>
+          <div class="row" style="gap:5px;">
+            <input type="password" id="inp-token" placeholder="ghp_... ou github_pat_..." autocomplete="off" style="flex:1;" />
+            <button type="button" class="sm" id="btn-toggle-token" style="flex-shrink:0;">Ver</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inp-filename">Nome do arquivo no Gist</label>
+          <input type="text" id="inp-filename" value="rivenfall_save.json" autocomplete="off" />
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="sm primary" id="btn-save-cloud-cfg">💾 Salvar &amp; Testar</button>
+          <button type="button" class="sm" id="btn-check-cloud">🔄 Verificar Nuvem</button>
+        </div>
+
+        <!-- Local vs Cloud Save Comparison -->
+        <div class="grid-2">
+          <div class="save-box">
+            <div class="sb-title"><span>📱 Local</span><span id="local-save-tag">—</span></div>
+            <div class="sb-line" id="local-save-main">Sem save local</div>
+            <div class="sb-muted" id="local-save-sub">—</div>
+          </div>
+          <div class="save-box">
+            <div class="sb-title"><span>☁ Nuvem</span><span id="cloud-save-tag">—</span></div>
+            <div class="sb-line" id="cloud-save-main">Não verificado</div>
+            <div class="sb-muted" id="cloud-save-sub">—</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="sm success" id="btn-push-cloud">☁ Enviar (Local → Nuvem)</button>
+          <button type="button" class="sm gold" id="btn-pull-cloud">⬇ Baixar (Nuvem → Local)</button>
+        </div>
+
+        <details>
+          <summary>Backup Manual JSON (Migrar Save Antigo)</summary>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <textarea id="manual-save-json" rows="3" placeholder="Cole aqui o JSON copiado do seu jogo antigo..."></textarea>
+            <div class="grid-3">
+              <button type="button" class="sm" id="btn-copy-local">Copiar Local</button>
+              <button type="button" class="sm primary" id="btn-import-local">Importar JSON</button>
+              <button type="button" class="sm" id="btn-download-local">Baixar .json</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Compact Activity Log -->
+      <div class="card">
+        <div class="row-between">
+          <span class="sec-title">Registro</span>
+          <button type="button" class="sm" id="btn-clear-log">Limpar</button>
+        </div>
+        <div id="shell-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         CONSTANTS & STATE
+         ====================================================================== */
+      const SAVE_KEY = 'rivenfall_idle_v10';
+      const CFG_KEY = 'rivenfall_shell_cloud_cfg_v1';
+      const FAB_POS_KEY = 'rivenfall_shell_fab_pos_v1';
+      const DB_NAME = 'rivenfall_local_files_v1';
+      const STORE_NAME = 'files';
+
+      const DEFAULT_REQUIRED_FILES = [
+        'index.html',
+        'style.css',
+        'cards_db.js',
+        'items_chests_db.js',
+        'world_monsters_db.js',
+        'endgame_pouch.js',
+        'endgame_rift_ach.js',
+        'engine.js',
+        'sprites_db.js',
+        'ui_core.js',
+        'ui_world_bank.js',
+        'ui_endgame.js',
+        'ui_modals_boot.js'
+      ];
+
+      let db = null;
+      let storedFiles = Object.create(null); // filename -> { name, content, size, updatedAt }
+      let requiredFiles = [...DEFAULT_REQUIRED_FILES];
+      let isGameRunning = false;
+      let cloudSyncBusy = false;
+      let lastPushedSaveStr = '';
+      let lastCloudMeta = null; // { raw, summary, updatedAt }
+      let autoSyncTimer = null;
+
+      /* ======================================================================
+         CONFIG HELPERS (Stored ONLY locally in localStorage)
+         ====================================================================== */
+      function loadCfg() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+          return {
+            gistId: String(parsed.gistId || '').trim(),
+            token: String(parsed.token || '').trim(),
+            filename: String(parsed.filename || 'rivenfall_save.json').trim() || 'rivenfall_save.json',
+            autoSync: parsed.autoSync !== false,
+            autoLaunch: parsed.autoLaunch !== false,
+            lastSyncAt: parsed.lastSyncAt || 0
+          };
+        } catch (e) {
+          return { gistId: '', token: '', filename: 'rivenfall_save.json', autoSync: true, autoLaunch: true, lastSyncAt: 0 };
+        }
+      }
+
+      let cfg = loadCfg();
+
+      function saveCfg() {
+        try {
+          localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      function normalizeGistId(input) {
+        const s = String(input || '').trim();
+        if (!s) return '';
+        const urlMatch = s.match(/gist\.github\.com\/(?:[^/]+\/)?([a-f0-9]{10,})/i);
+        if (urlMatch) return urlMatch[1];
+        const rawHex = s.replace(/[^a-f0-9]/gi, '');
+        return rawHex || s;
+      }
+
+      function hasCloudCfg() {
+        return !!(cfg.gistId && cfg.token);
+      }
+
+      /* ======================================================================
+         LOGGING & UI STATUS HELPERS
+         ====================================================================== */
+      function logMsg(text, color = '') {
+        const box = document.getElementById('shell-log');
+        if (!box) return;
+        const ts = new Date().toTimeString().slice(0, 8);
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        if (color) div.style.color = color;
+        div.textContent = `[${ts}] ${text}`;
+        box.prepend(div);
+        while (box.children.length > 40) box.removeChild(box.lastChild);
+      }
+
+      function setCloudVisual(state, label) {
+        const badge = document.getElementById('cloud-status-badge');
+        const dot = document.getElementById('fab-dot');
+        if (badge) {
+          badge.textContent = label;
+          badge.className = 'badge' + (state === 'ok' ? ' ok' : state === 'busy' ? ' warn' : state === 'err' ? ' err' : '');
+        }
+        if (dot) {
+          dot.className = 'fab-dot' + (state === 'ok' ? ' ok' : state === 'busy' ? ' busy' : state === 'err' ? ' err' : '');
+        }
+      }
+
+      function fmtBytes(n) {
+        if (!n) return '0 KB';
+        if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+        return `${Math.max(1, Math.round(n / 1024))} KB`;
+      }
+
+      function fmtNum(n) {
+        const v = Number(n) || 0;
+        if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+        if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+        if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+        return String(Math.floor(v));
+      }
+
+      function fmtDateShort(ms) {
+        if (!ms) return '—';
+        try {
+          const d = new Date(ms);
+          const dd = String(d.getDate()).padStart(2, '0');
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mi = String(d.getMinutes()).padStart(2, '0');
+          const ss = String(d.getSeconds()).padStart(2, '0');
+          return `${dd}/${mm} ${hh}:${mi}:${ss}`;
+        } catch (e) {
+          return '—';
+        }
+      }
+
+      /* ======================================================================
+         INDEXEDDB STORAGE FOR LOCAL GAME FILES
+         ====================================================================== */
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const d = req.result;
+            if (!d.objectStoreNames.contains(STORE_NAME)) {
+              d.createObjectStore(STORE_NAME, { keyPath: 'name' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function idbGetAll() {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function idbPutMany(records) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const st = tx.objectStore(STORE_NAME);
+          records.forEach((rec) => st.put(rec));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function idbClear() {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function isLocalHref(href) {
+        if (!href) return false;
+        const h = href.trim();
+        if (!h || h.startsWith('#')) return false;
+        if (/^(https?:|\/\/|data:|blob:|mailto:)/i.test(h)) return false;
+        return true;
+      }
+
+      function cleanRelName(href) {
+        return href.trim().replace(/^\.\//, '').split(/[?#]/)[0].split('/').pop();
+      }
+
+      function refreshRequiredFilesFromHtml() {
+        const htmlRec = storedFiles['index.html'];
+        if (!htmlRec || !htmlRec.content) {
+          requiredFiles = [...DEFAULT_REQUIRED_FILES];
+          return;
+        }
+        try {
+          const doc = new DOMParser().parseFromString(htmlRec.content, 'text/html');
+          const detected = ['index.html'];
+          const seen = new Set(detected);
+          doc.querySelectorAll('link[rel="stylesheet"][href]').forEach((el) => {
+            const href = el.getAttribute('href');
+            if (isLocalHref(href)) {
+              const name = cleanRelName(href);
+              if (name && !seen.has(name)) { seen.add(name); detected.push(name); }
+            }
+          });
+          doc.querySelectorAll('script[src]').forEach((el) => {
+            const src = el.getAttribute('src');
+            if (isLocalHref(src)) {
+              const name = cleanRelName(src);
+              if (name && !seen.has(name)) { seen.add(name); detected.push(name); }
+            }
+          });
+          requiredFiles = detected.length > 1 ? detected : [...DEFAULT_REQUIRED_FILES];
+        } catch (e) {
+          requiredFiles = [...DEFAULT_REQUIRED_FILES];
+        }
+      }
+
+      function normalizeUploadedFilename(rawName) {
+        const base = String(rawName || '').split(/[\\/]/).pop().trim();
+        if (!base) return '';
+        const knownSet = new Set([...DEFAULT_REQUIRED_FILES, ...requiredFiles]);
+        if (knownSet.has(base)) return base;
+
+        const m = base.match(/^(.+?)(?:[_\- ]v?\d+|\s*\(\d+\))(\.[a-z0-9]+)$/i);
+        if (m) {
+          const candidate = `${m[1]}${m[2]}`;
+          if (knownSet.has(candidate)) return candidate;
+        }
+        return base;
+      }
+
+      function getMissingFiles() {
+        return requiredFiles.filter((name) => !storedFiles[name]);
+      }
+
+      async function handleUploadedFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        const toStore = [];
+        const ignored = [];
+        const renamed = [];
+
+        for (const f of files) {
+          const rawName = f.name;
+          if (rawName.startsWith('.') || /\.(md|txt|DS_Store)$/i.test(rawName)) {
+            ignored.push(rawName);
+            continue;
+          }
+          const canonical = normalizeUploadedFilename(rawName);
+          if (!canonical) continue;
+          const text = await f.text();
+          // Guard against accidentally uploading the PWA shell index.html into IndexedDB
+          if (canonical === 'index.html' && text.includes('rivenfall_shell_cloud_cfg_v1')) {
+            logMsg('Ignorado: este index.html é a própria Casca PWA, não o index.html do jogo.', '#e07a6e');
+            continue;
+          }
+          if (canonical !== rawName) renamed.push(`${rawName} → ${canonical}`);
+          const rec = {
+            name: canonical,
+            content: text,
+            size: f.size || text.length,
+            updatedAt: Date.now()
+          };
+          storedFiles[canonical] = rec;
+          toStore.push(rec);
+        }
+
+        if (toStore.length) {
+          await idbPutMany(toStore);
+          refreshRequiredFilesFromHtml();
+          renderFilesUI();
+          logMsg(`Salvos localmente: ${toStore.length} arquivo(s).`, '#4ade80');
+          if (renamed.length) logMsg(`Renomeados: ${renamed.join(', ')}`, '#c9a24b');
+          if (isGameRunning) {
+            logMsg('Toque em "Recarregar Jogo" para aplicar as alterações.', '#6e9ec2');
+          }
+        } else if (ignored.length) {
+          logMsg(`Nenhum arquivo de código importado (ignorados: ${ignored.join(', ')}).`, '#a99a82');
+        }
+      }
+
+      function renderFilesUI() {
+        refreshRequiredFilesFromHtml();
+        const missing = getMissingFiles();
+        const presentCount = requiredFiles.length - missing.length;
+        const totalBytes = Object.values(storedFiles).reduce((acc, r) => acc + (r.size || 0), 0);
+
+        const hdrBadge = document.getElementById('hdr-files-badge');
+        hdrBadge.textContent = `${presentCount}/${requiredFiles.length}`;
+        hdrBadge.className = 'badge ' + (missing.length === 0 ? 'ok' : 'warn');
+
+        document.getElementById('storage-size-badge').textContent = fmtBytes(totalBytes);
+
+        const launchBtn = document.getElementById('btn-launch');
+        const returnBtn = document.getElementById('btn-return');
+        const btnRow = document.getElementById('launch-btn-row');
+        launchBtn.disabled = missing.length > 0;
+        if (isGameRunning) {
+          launchBtn.textContent = '↻ Recarregar Jogo';
+          returnBtn.style.display = 'block';
+          btnRow.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+        } else {
+          launchBtn.textContent = missing.length === 0
+            ? '▶ Jogar Agora'
+            : `Faltam ${missing.length} arquivo(s)`;
+          returnBtn.style.display = 'none';
+          btnRow.style.gridTemplateColumns = '1fr';
+        }
+
+        const grid = document.getElementById('file-checklist');
+        grid.innerHTML = '';
+        const allToShow = [...requiredFiles];
+        Object.keys(storedFiles).sort().forEach((k) => {
+          if (!allToShow.includes(k)) allToShow.push(k);
+        });
+
+        allToShow.forEach((name) => {
+          const rec = storedFiles[name];
+          const el = document.createElement('div');
+          el.className = 'file-pill ' + (rec ? 'present' : 'missing');
+          el.innerHTML = `
+            <span class="fname" title="${name}">${name}</span>
+            <span class="fmeta">${rec ? `✓ ${fmtBytes(rec.size)}` : 'Faltando'}</span>
+          `;
+          grid.appendChild(el);
+        });
+      }
+
+      /* ======================================================================
+         SAVE PARSING & SUMMARY
+         ====================================================================== */
+      function parseAndSummarizeSave(rawStr) {
+        if (!rawStr || typeof rawStr !== 'string') return null;
+        try {
+          const parsed = JSON.parse(rawStr);
+          if (!parsed || !parsed.data || !parsed.data.skills || !parsed.data.characters) return null;
+          const d = parsed.data;
+          const charKey = Object.keys(d.characters)[0];
+          const ch = charKey ? d.characters[charKey] : null;
+          const charName = ch?.name || 'Hero';
+          const coins = ch?.inventory?.coins || 0;
+          const kills = d.records?.totalKills || 0;
+          const ownedCards = Object.values(d.cards?.owned || {}).filter((v) => v > 0).length;
+          const totalXp = Object.values(d.skills || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+          const lastSavedAt = Number(d.lastSavedAt || d.lastTickAt || 0);
+          const isFresh = kills === 0 && coins <= 50 && ownedCards === 0 && totalXp < 6500;
+          return {
+            parsed,
+            raw: rawStr,
+            charName,
+            coins,
+            kills,
+            ownedCards,
+            totalXp,
+            lastSavedAt,
+            isFresh
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function flushRunningGameSave() {
+        if (!isGameRunning) return;
+        const frame = document.getElementById('game-frame');
+        try {
+          if (frame && frame.contentWindow && typeof frame.contentWindow.persistSave === 'function') {
+            frame.contentWindow.persistSave();
+          }
+        } catch (e) {}
+      }
+
+      function renderSaveBoxes() {
+        const localRaw = localStorage.getItem(SAVE_KEY) || '';
+        const ls = parseAndSummarizeSave(localRaw);
+
+        const lTag = document.getElementById('local-save-tag');
+        const lMain = document.getElementById('local-save-main');
+        const lSub = document.getElementById('local-save-sub');
+        if (ls) {
+          lTag.textContent = fmtDateShort(ls.lastSavedAt);
+          lMain.textContent = `${ls.charName} • ${fmtNum(ls.coins)}g`;
+          lSub.textContent = `${fmtNum(ls.kills)} kills • ${ls.ownedCards}/77 cards • ${fmtBytes(localRaw.length)}`;
+        } else {
+          lTag.textContent = 'Vazio';
+          lMain.textContent = 'Sem save local';
+          lSub.textContent = 'Importe ou baixe da nuvem';
+        }
+
+        const cTag = document.getElementById('cloud-save-tag');
+        const cMain = document.getElementById('cloud-save-main');
+        const cSub = document.getElementById('cloud-save-sub');
+        if (lastCloudMeta && lastCloudMeta.summary) {
+          const cs = lastCloudMeta.summary;
+          cTag.textContent = fmtDateShort(cs.lastSavedAt || lastCloudMeta.updatedAt);
+          cMain.textContent = `${cs.charName} • ${fmtNum(cs.coins)}g`;
+          cSub.textContent = `${fmtNum(cs.kills)} kills • ${cs.ownedCards}/77 cards • ${fmtBytes(lastCloudMeta.raw.length)}`;
+        } else if (lastCloudMeta && lastCloudMeta.empty) {
+          cTag.textContent = 'Vazio';
+          cMain.textContent = 'Gist ainda sem save';
+          cSub.textContent = 'Envie seu save local';
+        } else {
+          cTag.textContent = hasCloudCfg() ? 'Pendente' : '—';
+          cMain.textContent = hasCloudCfg() ? 'Toque em Verificar' : 'Não configurado';
+          cSub.textContent = hasCloudCfg() ? `Gist: ${cfg.gistId.slice(0, 8)}...` : 'Preencha Gist ID e Token';
+        }
+      }
+
+      /* ======================================================================
+         GITHUB GIST PRIVATE CLOUD SYNC API
+         ====================================================================== */
+      async function fetchCloudGist(timeoutMs = 8000) {
+        if (!hasCloudCfg()) throw new Error('Gist ID ou Token não configurado.');
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: ctrl.signal,
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${cfg.token}`
+            }
+          });
+          if (!res.ok) {
+            if (res.status === 401) throw new Error('Token inválido ou expirado (401).');
+            if (res.status === 404) throw new Error('Gist não encontrado (404). Verifique o Gist ID.');
+            throw new Error(`Erro GitHub API (${res.status}).`);
+          }
+          const data = await res.json();
+          const filesObj = data.files || {};
+          const fEntry = filesObj[cfg.filename] || Object.values(filesObj)[0];
+          if (!fEntry) {
+            lastCloudMeta = { empty: true, raw: '', summary: null, updatedAt: Date.parse(data.updated_at || '') || 0 };
+            return lastCloudMeta;
+          }
+          let content = fEntry.content || '';
+          if (fEntry.truncated && fEntry.raw_url) {
+            const rawRes = await fetch(fEntry.raw_url, { cache: 'no-store', signal: ctrl.signal });
+            if (rawRes.ok) content = await rawRes.text();
+          }
+          const summary = parseAndSummarizeSave(content);
+          lastCloudMeta = {
+            empty: !summary,
+            raw: content,
+            summary,
+            updatedAt: Date.parse(data.updated_at || '') || 0
+          };
+          return lastCloudMeta;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function pushSaveToGist(opts = {}) {
+        if (!hasCloudCfg()) {
+          if (!opts.silent) logMsg('Configure Gist ID e Token primeiro.', '#e07a6e');
+          return false;
+        }
+        if (cloudSyncBusy && !opts.keepalive) return false;
+        flushRunningGameSave();
+
+        const localRaw = localStorage.getItem(SAVE_KEY) || '';
+        const localSum = parseAndSummarizeSave(localRaw);
+        if (!localSum) {
+          if (!opts.silent) logMsg('Nenhum save local válido para enviar.', '#e07a6e');
+          return false;
+        }
+
+        if (opts.onlyIfChanged && localRaw === lastPushedSaveStr) return true;
+
+        // Safety check for manual push when cloud is newer
+        if (!opts.force && !opts.silent && lastCloudMeta?.summary) {
+          const cTime = lastCloudMeta.summary.lastSavedAt || 0;
+          if (cTime > localSum.lastSavedAt + 5000) {
+            const ok = window.confirm(
+              `O save na nuvem (${fmtDateShort(cTime)}) parece MAIS RECENTE que o local (${fmtDateShort(localSum.lastSavedAt)}).\n\nDeseja sobrescrever a nuvem mesmo assim?`
+            );
+            if (!ok) return false;
+          }
+        }
+
+        // Auto-sync safety: never overwrite a real cloud save with a brand-new character
+        if (opts.silent && localSum.isFresh && lastCloudMeta?.summary && !lastCloudMeta.summary.isFresh) {
+          logMsg('Auto-Sync bloqueado: save local parece zerado frente à nuvem.', '#c9a24b');
+          return false;
+        }
+
+        cloudSyncBusy = true;
+        setCloudVisual('busy', 'Sincronizando...');
+        try {
+          const bodyStr = JSON.stringify({
+            files: {
+              [cfg.filename]: { content: localRaw }
+            }
+          });
+          // fetch keepalive fails above 64KB; only use keepalive if safely under 56KB
+          const useKeepalive = !!(opts.keepalive && bodyStr.length < 56000);
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+            method: 'PATCH',
+            keepalive: useKeepalive,
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${cfg.token}`,
+              'Content-Type': 'application/json'
+            },
+            body: bodyStr
+          });
+          if (!res.ok) {
+            if (res.status === 401) throw new Error('Token inválido (401).');
+            if (res.status === 404) throw new Error('Gist não encontrado (404).');
+            throw new Error(`Falha ao gravar no Gist (${res.status}).`);
+          }
+          lastPushedSaveStr = localRaw;
+          cfg.lastSyncAt = Date.now();
+          saveCfg();
+          lastCloudMeta = { empty: false, raw: localRaw, summary: localSum, updatedAt: Date.now() };
+          setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
+          renderSaveBoxes();
+          if (!opts.silent) logMsg(`Save enviado para o Gist (${fmtBytes(localRaw.length)}).`, '#4ade80');
+          return true;
+        } catch (err) {
+          setCloudVisual('err', 'Erro Sync');
+          if (!opts.silent) logMsg(err.message || 'Erro ao enviar save.', '#e07a6e');
+          return false;
+        } finally {
+          cloudSyncBusy = false;
+        }
+      }
+
+      async function pullSaveFromGist(opts = {}) {
+        if (!hasCloudCfg()) {
+          if (!opts.silent) logMsg('Configure Gist ID e Token primeiro.', '#e07a6e');
+          return false;
+        }
+        cloudSyncBusy = true;
+        setCloudVisual('busy', 'Baixando...');
+        try {
+          const meta = await fetchCloudGist(opts.timeoutMs || 8000);
+          if (!meta || !meta.summary) {
+            setCloudVisual('ok', 'Gist vazio');
+            renderSaveBoxes();
+            if (!opts.silent) logMsg('O Gist ainda não tem um save válido.', '#c9a24b');
+            return false;
+          }
+
+          flushRunningGameSave();
+          const localSum = parseAndSummarizeSave(localStorage.getItem(SAVE_KEY) || '');
+          if (!opts.force && !opts.silent && localSum && localSum.lastSavedAt > meta.summary.lastSavedAt + 5000) {
+            const ok = window.confirm(
+              `Seu save local (${fmtDateShort(localSum.lastSavedAt)}) parece MAIS RECENTE que o da nuvem (${fmtDateShort(meta.summary.lastSavedAt)}).\n\nDeseja sobrescrever o save local?`
+            );
+            if (!ok) {
+              setCloudVisual('ok', 'Conectado');
+              return false;
+            }
+          }
+
+          const wasRunning = isGameRunning;
+          if (wasRunning) destroyGameFrame(false); // Do NOT let old iframe overwrite newly pulled save
+
+          localStorage.setItem(SAVE_KEY, meta.raw);
+          lastPushedSaveStr = meta.raw;
+          cfg.lastSyncAt = Date.now();
+          saveCfg();
+          setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
+          renderSaveBoxes();
+          logMsg(`Save baixado da nuvem (${meta.summary.charName}, ${fmtDateShort(meta.summary.lastSavedAt)}).`, '#4ade80');
+
+          if (wasRunning && !opts.noReload) {
+            await launchGame();
+          }
+          return true;
+        } catch (err) {
+          setCloudVisual('err', 'Offline / Erro');
+          if (!opts.silent) logMsg(err.message || 'Erro ao baixar save.', '#e07a6e');
+          return false;
+        } finally {
+          cloudSyncBusy = false;
+        }
+      }
+
+      async function smartBootSync() {
+        if (!hasCloudCfg() || !cfg.autoSync) {
+          setCloudVisual(hasCloudCfg() ? 'ok' : 'none', hasCloudCfg() ? 'Manual' : 'Não configurado');
+          return;
+        }
+        setCloudVisual('busy', 'Verificando...');
+        try {
+          const meta = await fetchCloudGist(4500);
+          const localRaw = localStorage.getItem(SAVE_KEY) || '';
+          const localSum = parseAndSummarizeSave(localRaw);
+
+          if (meta?.summary) {
+            if (!localSum || localSum.isFresh && !meta.summary.isFresh) {
+              localStorage.setItem(SAVE_KEY, meta.raw);
+              lastPushedSaveStr = meta.raw;
+              cfg.lastSyncAt = Date.now();
+              saveCfg();
+              setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
+              logMsg('Auto-Sync: save da nuvem restaurado automaticamente.', '#4ade80');
+              return;
+            }
+            if (meta.summary.lastSavedAt > localSum.lastSavedAt + 4000) {
+              localStorage.setItem(SAVE_KEY, meta.raw);
+              lastPushedSaveStr = meta.raw;
+              cfg.lastSyncAt = Date.now();
+              saveCfg();
+              setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
+              logMsg('Auto-Sync: versão mais recente baixada da nuvem.', '#4ade80');
+              return;
+            }
+            if (localSum.lastSavedAt > meta.summary.lastSavedAt + 4000) {
+              pushSaveToGist({ silent: true, onlyIfChanged: true });
+              return;
+            }
+            lastPushedSaveStr = localRaw;
+            setCloudVisual('ok', 'Atualizado');
+          } else if (localSum && !localSum.isFresh) {
+            pushSaveToGist({ silent: true });
+          } else {
+            setCloudVisual('ok', 'Gist pronto');
+          }
+        } catch (err) {
+          setCloudVisual('err', 'Offline');
+          logMsg(`Boot offline / sem resposta do Gist (${err.name === 'AbortError' ? 'timeout' : err.message}).`, '#c9a24b');
+        } finally {
+          renderSaveBoxes();
+        }
+      }
+
+      /* ======================================================================
+         GAME LAUNCHER (MOUNT FROM INDEXEDDB INTO SAME-ORIGIN IFRAME)
+         ====================================================================== */
+      function destroyGameFrame(saveFirst = true) {
+        const host = document.getElementById('game-host');
+        const oldFrame = document.getElementById('game-frame');
+        if (oldFrame && oldFrame.contentWindow) {
+          try {
+            if (saveFirst && typeof oldFrame.contentWindow.persistSave === 'function') {
+              oldFrame.contentWindow.persistSave();
+            }
+            // Prevent old unload/pagehide handlers from clobbering freshly pulled saves
+            oldFrame.contentWindow.isSimulatingOffline = true;
+            oldFrame.contentWindow.persistSave = function () {};
+          } catch (e) {}
+        }
+        if (oldFrame) oldFrame.remove();
+        const freshFrame = document.createElement('iframe');
+        freshFrame.id = 'game-frame';
+        freshFrame.title = 'Rivenfall Idle RPG';
+        host.appendChild(freshFrame);
+        host.classList.remove('active');
+        isGameRunning = false;
+        document.getElementById('shell-fab').classList.remove('visible');
+      }
+
+      async function launchGame() {
+        const missing = getMissingFiles();
+        if (missing.length > 0) {
+          logMsg(`Faltam arquivos: ${missing.join(', ')}`, '#e07a6e');
+          showShellOverlay();
+          return;
+        }
+
+        if (isGameRunning) destroyGameFrame(true);
+
+        const htmlRec = storedFiles['index.html'];
+        const doc = new DOMParser().parseFromString(htmlRec.content, 'text/html');
+
+        // 1. Inline local CSS files from IndexedDB
+        doc.querySelectorAll('link[rel="stylesheet"][href]').forEach((linkEl) => {
+          const href = linkEl.getAttribute('href');
+          if (!isLocalHref(href)) return;
+          const name = cleanRelName(href);
+          const cssRec = storedFiles[name];
+          if (cssRec) {
+            const styleEl = doc.createElement('style');
+            styleEl.setAttribute('data-local-file', name);
+            styleEl.textContent = cssRec.content;
+            linkEl.replaceWith(styleEl);
+          }
+        });
+
+        // 2. Collect local scripts in exact execution order and remove external src tags
+        const scriptOrder = [];
+        doc.querySelectorAll('script[src]').forEach((scrEl) => {
+          const src = scrEl.getAttribute('src');
+          if (!isLocalHref(src)) return;
+          const name = cleanRelName(src);
+          scriptOrder.push(name);
+          scrEl.remove();
+        });
+
+        const host = document.getElementById('game-host');
+        const frame = document.getElementById('game-frame');
+        host.classList.add('active');
+
+        await new Promise((resolve) => {
+          frame.onload = () => {
+            try {
+              const iDoc = frame.contentDocument;
+              const iWin = frame.contentWindow;
+              iWin.addEventListener('error', (ev) => {
+                logMsg(`Erro no jogo: ${ev.message || 'desconhecido'}`, '#e07a6e');
+              });
+              for (const sName of scriptOrder) {
+                const sRec = storedFiles[sName];
+                if (!sRec) {
+                  logMsg(`Script ausente: ${sName}`, '#e07a6e');
+                  continue;
+                }
+                const sTag = iDoc.createElement('script');
+                sTag.setAttribute('data-local-file', sName);
+                sTag.textContent = sRec.content;
+                iDoc.body.appendChild(sTag);
+              }
+              isGameRunning = true;
+              hideShellOverlay();
+              document.getElementById('shell-fab').classList.add('visible');
+              renderFilesUI();
+              renderSaveBoxes();
+              logMsg(`Jogo iniciado localmente (${scriptOrder.length} scripts).`, '#4ade80');
+            } catch (err) {
+              logMsg(`Falha ao iniciar jogo: ${err.message}`, '#e07a6e');
+              showShellOverlay();
+            }
+            resolve();
+          };
+          frame.srcdoc = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+        });
+      }
+
+      function showShellOverlay() {
+        flushRunningGameSave();
+        renderFilesUI();
+        renderSaveBoxes();
+        const ov = document.getElementById('shell-overlay');
+        ov.classList.remove('hidden');
+        ov.classList.toggle('as-modal', isGameRunning);
+      }
+
+      function hideShellOverlay() {
+        const ov = document.getElementById('shell-overlay');
+        ov.classList.add('hidden');
+        ov.classList.remove('as-modal');
+      }
+
+      /* ======================================================================
+         DRAGGABLE FLOATING CLOUD BUTTON
+         ====================================================================== */
+      function initDraggableFab() {
+        const fab = document.getElementById('shell-fab');
+        try {
+          const savedPos = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null');
+          if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+            fab.style.left = `${Math.max(6, Math.min(window.innerWidth - 38, savedPos.left))}px`;
+            fab.style.top = `${Math.max(6, Math.min(window.innerHeight - 38, savedPos.top))}px`;
+            fab.style.right = 'auto';
+          }
+        } catch (e) {}
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        fab.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          const rect = fab.getBoundingClientRect();
+          origLeft = rect.left;
+          origTop = rect.top;
+          fab.setPointerCapture(e.pointerId);
+        });
+
+        fab.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+          if (!moved) return;
+          const nl = Math.max(6, Math.min(window.innerWidth - 38, origLeft + dx));
+          const nt = Math.max(6, Math.min(window.innerHeight - 38, origTop + dy));
+          fab.style.left = `${nl}px`;
+          fab.style.top = `${nt}px`;
+          fab.style.right = 'auto';
+        });
+
+        const endDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (moved) {
+            const rect = fab.getBoundingClientRect();
+            try { localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) })); } catch (err) {}
+          } else {
+            showShellOverlay();
+          }
+        };
+
+        fab.addEventListener('pointerup', endDrag);
+        fab.addEventListener('pointercancel', endDrag);
+      }
+
+      /* ======================================================================
+         IOS APPLE-TOUCH-ICON PNG GENERATOR (CRISP PIXEL ART ON HOME SCREEN)
+         ====================================================================== */
+      function upgradeAppleTouchIcon() {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 180;
+            c.height = 180;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(img, 0, 0, 180, 180);
+            const link = document.getElementById('apple-touch-icon-link');
+            if (link) link.href = c.toDataURL('image/png');
+          } catch (e) {}
+        };
+        img.src = './icon.svg';
+      }
+
+      /* ======================================================================
+         UI EVENT BINDINGS & LIFECYCLE HOOKS
+         ====================================================================== */
+      function bindUI() {
+        const chkLaunch = document.getElementById('chk-auto-launch');
+        const chkSync = document.getElementById('chk-auto-sync');
+        chkLaunch.checked = cfg.autoLaunch;
+        chkSync.checked = cfg.autoSync;
+        chkLaunch.onchange = () => { cfg.autoLaunch = chkLaunch.checked; saveCfg(); };
+        chkSync.onchange = () => { cfg.autoSync = chkSync.checked; saveCfg(); };
+
+        document.getElementById('inp-gist-id').value = cfg.gistId;
+        document.getElementById('inp-token').value = cfg.token;
+        document.getElementById('inp-filename').value = cfg.filename;
+
+        document.getElementById('btn-toggle-token').onclick = () => {
+          const inp = document.getElementById('inp-token');
+          const btn = document.getElementById('btn-toggle-token');
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          btn.textContent = show ? 'Ocultar' : 'Ver';
+        };
+
+        document.getElementById('btn-launch').onclick = () => launchGame();
+        document.getElementById('btn-return').onclick = () => hideShellOverlay();
+
+        const fileInput = document.getElementById('file-input');
+        const folderInput = document.getElementById('folder-input');
+        const dropzone = document.getElementById('dropzone');
+
+        dropzone.onclick = () => fileInput.click();
+        fileInput.onchange = async () => {
+          await handleUploadedFiles(fileInput.files);
+          fileInput.value = '';
+        };
+        document.getElementById('btn-pick-folder').onclick = () => folderInput.click();
+        folderInput.onchange = async () => {
+          await handleUploadedFiles(folderInput.files);
+          folderInput.value = '';
+        };
+
+        ['dragenter', 'dragover'].forEach((ev) => {
+          dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach((ev) => {
+          dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+          });
+        });
+        dropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer?.files?.length) handleUploadedFiles(e.dataTransfer.files);
+        });
+
+        document.getElementById('btn-clear-files').onclick = async () => {
+          if (!window.confirm('Remover os arquivos do jogo salvos neste aparelho?\n(Seu save NÃO será apagado.)')) return;
+          if (isGameRunning) destroyGameFrame(true);
+          await idbClear();
+          storedFiles = Object.create(null);
+          renderFilesUI();
+          logMsg('Arquivos locais limpos. Save preservado.', '#c9a24b');
+        };
+
+        document.getElementById('btn-save-cloud-cfg').onclick = async () => {
+          cfg.gistId = normalizeGistId(document.getElementById('inp-gist-id').value);
+          cfg.token = document.getElementById('inp-token').value.trim();
+          cfg.filename = document.getElementById('inp-filename').value.trim() || 'rivenfall_save.json';
+          document.getElementById('inp-gist-id').value = cfg.gistId;
+          saveCfg();
+          if (!hasCloudCfg()) {
+            setCloudVisual('none', 'Não configurado');
+            logMsg('Informe o Gist ID e o Token para conectar.', '#e07a6e');
+            return;
+          }
+          setCloudVisual('busy', 'Testando...');
+          try {
+            const meta = await fetchCloudGist(8000);
+            setCloudVisual('ok', 'Conectado');
+            renderSaveBoxes();
+            logMsg(meta.summary
+              ? `Conectado! Save na nuvem: ${meta.summary.charName} (${fmtDateShort(meta.summary.lastSavedAt)}).`
+              : 'Conectado ao Gist privado! Pronto para enviar o save.', '#4ade80');
+          } catch (err) {
+            setCloudVisual('err', 'Erro');
+            logMsg(err.message || 'Erro ao testar conexão.', '#e07a6e');
+          }
+        };
+
+        document.getElementById('btn-check-cloud').onclick = async () => {
+          if (!hasCloudCfg()) {
+            logMsg('Configure Gist ID e Token primeiro.', '#e07a6e');
+            return;
+          }
+          setCloudVisual('busy', 'Verificando...');
+          try {
+            const meta = await fetchCloudGist(8000);
+            setCloudVisual('ok', 'Conectado');
+            renderSaveBoxes();
+            logMsg(meta.summary
+              ? `Nuvem: ${meta.summary.charName} • ${fmtNum(meta.summary.coins)}g (${fmtDateShort(meta.summary.lastSavedAt)}).`
+              : 'Gist conectado, mas ainda sem save válido.', '#6e9ec2');
+          } catch (err) {
+            setCloudVisual('err', 'Erro');
+            logMsg(err.message || 'Erro ao verificar nuvem.', '#e07a6e');
+          }
+        };
+
+        document.getElementById('btn-push-cloud').onclick = () => pushSaveToGist({ silent: false });
+        document.getElementById('btn-pull-cloud').onclick = () => pullSaveFromGist({ silent: false });
+
+        document.getElementById('btn-copy-local').onclick = async () => {
+          flushRunningGameSave();
+          const raw = localStorage.getItem(SAVE_KEY) || '';
+          const ta = document.getElementById('manual-save-json');
+          ta.value = raw;
+          if (!raw) { logMsg('Sem save local para copiar.', '#c9a24b'); return; }
+          try {
+            await navigator.clipboard.writeText(raw);
+            logMsg('Save local copiado para a área de transferência.', '#4ade80');
+          } catch (e) {
+            ta.select();
+            logMsg('Save exibido na caixa acima (selecione e copie).', '#c9a24b');
+          }
+        };
+
+        document.getElementById('btn-import-local').onclick = async () => {
+          const raw = document.getElementById('manual-save-json').value.trim();
+          const sum = parseAndSummarizeSave(raw);
+          if (!sum) {
+            logMsg('JSON inválido: verifique se copiou o save completo.', '#e07a6e');
+            return;
+          }
+          const wasRunning = isGameRunning;
+          if (wasRunning) destroyGameFrame(false);
+          localStorage.setItem(SAVE_KEY, raw);
+          renderSaveBoxes();
+          logMsg(`Save importado localmente (${sum.charName}, ${fmtNum(sum.coins)}g).`, '#4ade80');
+          if (hasCloudCfg() && cfg.autoSync) {
+            await pushSaveToGist({ silent: false, force: true });
+          }
+          if (wasRunning) await launchGame();
+        };
+
+        document.getElementById('btn-download-local').onclick = () => {
+          flushRunningGameSave();
+          const raw = localStorage.getItem(SAVE_KEY) || '';
+          if (!raw) { logMsg('Sem save local para baixar.', '#c9a24b'); return; }
+          const blob = new Blob([raw], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `rivenfall_save_${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        document.getElementById('btn-clear-log').onclick = () => {
+          document.getElementById('shell-log').innerHTML = '';
+        };
+
+        // Periodic background sync every 45s while game is running
+        autoSyncTimer = setInterval(() => {
+          if (isGameRunning && cfg.autoSync && hasCloudCfg() && !document.hidden) {
+            pushSaveToGist({ silent: true, onlyIfChanged: true });
+          }
+        }, 45000);
+
+        // Lifecycle hooks: flush & sync on background/close, wake game loop on return
+        const flushAndBgSync = () => {
+          flushRunningGameSave();
+          if (cfg.autoSync && hasCloudCfg()) {
+            pushSaveToGist({ silent: true, onlyIfChanged: true, keepalive: true });
+          }
+        };
+
+        const wakeGameFrame = () => {
+          if (!isGameRunning) return;
+          const frame = document.getElementById('game-frame');
+          try {
+            if (frame?.contentWindow && typeof frame.contentWindow.runMainLoopStep === 'function') {
+              frame.contentWindow.runMainLoopStep(true);
+            }
+          } catch (e) {}
+        };
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) flushAndBgSync();
+          else wakeGameFrame();
+        });
+        window.addEventListener('pagehide', flushAndBgSync);
+        window.addEventListener('beforeunload', flushAndBgSync);
+        window.addEventListener('pageshow', wakeGameFrame);
+        window.addEventListener('focus', wakeGameFrame);
+
+        window.openShellOverlay = showShellOverlay;
+      }
+
+      /* ======================================================================
+         BOOT SEQUENCE
+         ====================================================================== */
+      async function boot() {
+        upgradeAppleTouchIcon();
+        initDraggableFab();
+        bindUI();
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        try {
+          db = await openDb();
+          const all = await idbGetAll();
+          all.forEach((rec) => { storedFiles[rec.name] = rec; });
+        } catch (err) {
+          logMsg(`Erro ao abrir IndexedDB: ${err.message}`, '#e07a6e');
+        }
+
+        renderFilesUI();
+        renderSaveBoxes();
+
+        const readyToLaunch = getMissingFiles().length === 0;
+        if (readyToLaunch && cfg.autoLaunch) {
+          const splash = document.getElementById('boot-splash');
+          const splashMsg = document.getElementById('boot-splash-msg');
+          splash.classList.add('open');
+          if (hasCloudCfg() && cfg.autoSync) {
+            splashMsg.textContent = 'Sincronizando save na nuvem...';
+            await smartBootSync();
+          }
+          splashMsg.textContent = 'Abrindo Rivenfall...';
+          await launchGame();
+          splash.classList.remove('open');
+        } else {
+          if (hasCloudCfg() && cfg.autoSync) {
+            smartBootSync();
+          } else {
+            setCloudVisual(hasCloudCfg() ? 'ok' : 'none', hasCloudCfg() ? 'Manual' : 'Não configurado');
+          }
+          logMsg(readyToLaunch
+            ? 'Arquivos prontos. Toque em "Jogar Agora".'
+            : 'Envie os arquivos do jogo para começar.', '#c9a24b');
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

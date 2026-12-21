@@ -1,0 +1,19 @@
+{
+  "name": "Rivenfall Idle RPG",
+  "short_name": "Rivenfall",
+  "description": "Private local PWA launcher & cloud save sync for Rivenfall Idle RPG",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050504",
+  "theme_color": "#090807",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
