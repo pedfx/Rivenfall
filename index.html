@@ -438,7 +438,7 @@
       gap: 6px;
     }
 
-    button {
+    #shell-overlay button {
       font-family: var(--font-ui);
       font-weight: 700;
       font-size: 14px;
@@ -451,16 +451,16 @@
       transition: filter 0.12s, border-color 0.12s;
     }
 
-    button:hover:not(:disabled) { filter: brightness(1.12); }
-    button:active:not(:disabled) { filter: brightness(0.92); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    #shell-overlay button:hover:not(:disabled) { filter: brightness(1.12); }
+    #shell-overlay button:active:not(:disabled) { filter: brightness(0.92); }
+    #shell-overlay button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    button.sm {
+    #shell-overlay button.sm {
       font-size: 12.5px;
       padding: 5px 8px;
     }
 
-    button.gold {
+    #shell-overlay button.gold {
       background: linear-gradient(180deg, #b88a35 0%, #87601c 100%);
       border-color: var(--gold-hi);
       color: #120d05;
@@ -469,19 +469,19 @@
       letter-spacing: 0.3px;
     }
 
-    button.primary {
+    #shell-overlay button.primary {
       background: #223b57;
       border-color: var(--accent);
       color: #f3ede0;
     }
 
-    button.success {
+    #shell-overlay button.success {
       background: #23472b;
       border-color: var(--green);
       color: #eef5e8;
     }
 
-    button.danger {
+    #shell-overlay button.danger {
       background: #611d1d;
       border-color: var(--red);
       color: #f8ede3;
