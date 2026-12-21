@@ -53,6 +53,14 @@
       line-height: 1.38;
       min-height: 100dvh;
       overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
+    html.game-active,
+    html.game-active body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
     }
 
     /* Fullscreen Game Host — Fixes iOS black-translucent standalone bottom gap */
@@ -1567,6 +1575,7 @@
         freshFrame.title = 'Rivenfall Idle RPG';
         host.appendChild(freshFrame);
         host.classList.remove('active');
+        document.documentElement.classList.remove('game-active');
         isGameRunning = false;
       }
 
@@ -1744,10 +1753,53 @@
                     else if (act === 'wiki') openProfileSub('wiki');
                   } catch (e) {}
                 };
+
+                // iOS Safari anti-rubber-band guard (stops elastic overscroll at top/bottom edges & non-scroll areas)
+                (function () {
+                  var startY = 0;
+                  var scrollEl = null;
+                  function findScrollable(node) {
+                    var el = node;
+                    while (el && el !== document.body && el !== document.documentElement) {
+                      if (el.nodeType === 1) {
+                        var st = window.getComputedStyle(el);
+                        var oy = st.overflowY;
+                        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+                          return el;
+                        }
+                      }
+                      el = el.parentNode;
+                    }
+                    return null;
+                  }
+                  document.addEventListener('touchstart', function (e) {
+                    if (!e.touches || e.touches.length !== 1) { scrollEl = null; return; }
+                    var t = e.target;
+                    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { scrollEl = 'input'; return; }
+                    startY = e.touches[0].clientY;
+                    scrollEl = findScrollable(t);
+                  }, { passive: true });
+                  document.addEventListener('touchmove', function (e) {
+                    if (!e.touches || e.touches.length !== 1 || scrollEl === 'input') return;
+                    if (!scrollEl) {
+                      e.preventDefault();
+                      return;
+                    }
+                    var curY = e.touches[0].clientY;
+                    var dy = curY - startY;
+                    startY = curY;
+                    var atTop = scrollEl.scrollTop <= 0;
+                    var atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 1;
+                    if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+                      e.preventDefault();
+                    }
+                  }, { passive: false });
+                })();
               `;
               iDoc.body.appendChild(bridgeTag);
 
               isGameRunning = true;
+              document.documentElement.classList.add('game-active');
               hideShellOverlay();
               renderFilesUI();
               renderSaveBoxes();
@@ -1861,6 +1913,11 @@
         const isStandalone = window.navigator.standalone === true
           || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
         if (isStandalone) document.documentElement.classList.add('ios-standalone');
+
+        const topbarEl = document.getElementById('shell-topbar');
+        if (topbarEl) {
+          topbarEl.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+        }
 
         document.getElementById('tb-cloud-btn').onclick = () => showShellOverlay();
         document.getElementById('tb-sync-btn').onclick = () => {
