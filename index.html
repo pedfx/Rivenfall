@@ -55,39 +55,63 @@
       overflow-x: hidden;
     }
 
-    /* Fullscreen Game Host with Spacious Top Shell Bar */
+    /* Fullscreen Game Host — Fixes iOS black-translucent standalone bottom gap */
+    html.ios-standalone,
+    html.ios-standalone body {
+      height: 100vh;
+      height: 100lvh;
+      min-height: 100%;
+    }
+
     #game-host {
       position: fixed;
       inset: 0;
       z-index: 10;
-      background: #020202;
+      background: #090807;
       display: none;
       flex-direction: column;
       padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: 0;
       padding-left: env(safe-area-inset-left, 0px);
       padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    html.ios-standalone #game-host {
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: auto;
+      height: 100vh;
+      height: 100lvh;
+      min-height: 100%;
+    }
+
+    @media (display-mode: standalone) {
+      #game-host {
+        bottom: auto;
+        height: 100vh;
+        height: 100lvh;
+      }
     }
 
     #game-host.active {
       display: flex;
     }
 
+    /* 4-Line All-Clickable Medieval Top Bar (Alegreya + MedievalSharp, in-theme) */
     #shell-topbar {
       flex: 0 0 auto;
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
-      min-height: 82px;
-      padding: 11px 10px 9px;
-      background: linear-gradient(180deg, #100e0b 0%, #090807 100%);
+      padding: 8px 9px 8px;
+      background: #090807;
       border-left: 2px solid #2b2319;
       border-right: 2px solid #2b2319;
       border-bottom: 3px double #6e5638;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 7px;
+      gap: 5px;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -96,21 +120,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
-    .tb-brand {
-      display: flex;
+    .tb-brand-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      min-width: 0;
-      flex: 1 1 auto;
+      gap: 6px;
+      padding: 2px 4px 2px 2px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .tb-brand img {
-      width: 24px;
-      height: 24px;
+    .tb-brand-btn img {
+      width: 22px;
+      height: 22px;
       border-radius: 4px;
       image-rendering: pixelated;
       flex-shrink: 0;
@@ -119,52 +146,57 @@
     .tb-title {
       font-family: var(--font-title);
       font-size: 16.5px;
+      font-weight: 400;
       color: var(--gold);
       line-height: 1;
       letter-spacing: 0.3px;
       white-space: nowrap;
     }
 
-    .tb-rank-pill {
+    .tb-rank-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
+      flex: 1 1 auto;
+      min-width: 0;
       padding: 3px 7px;
-      border-radius: 6px;
-      border: 1px solid #3d3225;
+      border-radius: 8px 3px 7px 4px / 3px 7px 4px 8px;
+      border: 1.5px solid #3d3225;
       background: #060605;
-      font-family: var(--font-num);
-      font-size: 11px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--gold);
+      line-height: 1.15;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
       cursor: pointer;
     }
 
     .tb-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .tb-cloud-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 7px;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px 3px 7px 4px / 3px 7px 4px 8px;
       border: 1.5px solid var(--border-gold);
-      background: #14110c;
+      background: #120f0a;
       color: var(--text);
-      font-family: var(--font-num);
-      font-size: 11.5px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
       font-weight: 700;
-      line-height: 1.1;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -173,16 +205,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 26px;
+      width: 27px;
+      height: 25px;
       padding: 0;
-      border-radius: 7px;
-      border: 1px solid #4f4030;
-      background: #14110c;
+      border-radius: 7px 3px 6px 4px / 3px 6px 4px 7px;
+      border: 1.5px solid #4f4030;
+      background: #120f0a;
       color: var(--gold);
-      font-family: var(--font-num);
-      font-size: 13px;
+      font-family: var(--font-ui);
+      font-size: 14px;
       font-weight: 700;
+      line-height: 1;
       cursor: pointer;
     }
 
@@ -198,46 +231,61 @@
     .tb-dot.busy { background: var(--gold-hi); }
     .tb-dot.err { background: var(--red); }
 
-    .tb-chips {
+    .tb-btn-row {
       display: flex;
-      align-items: center;
+      align-items: stretch;
       gap: 5px;
       min-width: 0;
-      overflow: hidden;
     }
 
-    .tb-chip {
+    .tb-btn {
+      flex: 1 1 auto;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      border: 1px solid #352b20;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      padding: 3px 6px;
+      border-radius: 8px 3px 7px 4px / 3px 7px 4px 8px;
+      border: 1.5px solid #3d3225;
       background: #060605;
-      font-family: var(--font-num);
-      font-size: 11px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
       font-weight: 700;
+      line-height: 1.2;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
     }
 
-    .tb-chip strong {
+    .tb-btn:active {
+      background: #181612;
+      border-color: var(--gold);
+    }
+
+    .tb-btn strong {
       color: var(--text);
       font-weight: 700;
     }
 
-    .tb-chip.gold strong { color: var(--gold-hi); }
-    .tb-chip.green { border-color: rgba(99, 158, 103, 0.5); color: var(--green-hi); }
-    .tb-chip.green strong { color: var(--green-hi); }
-    .tb-chip.purple { border-color: rgba(168, 130, 196, 0.55); color: var(--purple); }
-    .tb-chip.purple strong { color: var(--purple); }
-    .tb-chip.crimson { border-color: rgba(224, 72, 62, 0.65); color: #ff8a80; }
-    .tb-chip.crimson strong { color: #ff8a80; }
-    .tb-chip.push-right { margin-left: auto; flex-shrink: 0; cursor: pointer; }
+    .tb-btn.gold { border-color: rgba(154, 123, 62, 0.72); color: var(--gold); }
+    .tb-btn.gold strong { color: #e5be63; }
+
+    .tb-btn.green { border-color: rgba(99, 158, 103, 0.62); color: var(--green); }
+    .tb-btn.green strong { color: #7ec482; }
+
+    .tb-btn.purple { border-color: rgba(168, 130, 196, 0.62); color: var(--purple); }
+    .tb-btn.purple strong { color: #c4a0e0; }
+
+    .tb-btn.blue { border-color: rgba(110, 158, 194, 0.62); color: var(--accent); }
+    .tb-btn.blue strong { color: #8ec0e6; }
+
+    .tb-btn.crimson { border-color: rgba(224, 72, 62, 0.72); color: #ff8a80; background: rgba(224, 72, 62, 0.08); }
+    .tb-btn.crimson strong { color: #ff9e96; }
 
     #game-frame {
       flex: 1 1 auto;
@@ -669,29 +717,45 @@
   </style>
 </head>
 <body>
-  <!-- Fullscreen Game Host with Integrated Top Bar -->
+  <!-- Fullscreen Game Host with 4-Line Clickable Top Bar -->
   <div id="game-host">
     <div id="shell-topbar">
+      <!-- Linha 1: Marca + Combat Power + Cloud Save -->
       <div class="tb-row">
-        <div class="tb-brand">
+        <button type="button" class="tb-brand-btn" id="tb-brand-btn" title="Abrir Perfil">
           <img src="./icon.svg" alt="Rivenfall" />
           <span class="tb-title">Rivenfall</span>
-          <span class="tb-rank-pill" id="tb-cp-pill" title="Combat Power">⚔ —</span>
-        </div>
+        </button>
+        <button type="button" class="tb-rank-btn" id="tb-cp-btn" title="Combat Power &amp; Ranks">⚔ —</button>
         <div class="tb-actions">
           <button type="button" class="tb-cloud-btn" id="tb-cloud-btn" title="Abrir Casca / Arquivos / Cloud Save">
             <span class="tb-dot" id="tb-cloud-dot"></span>
             <span>☁</span>
             <span id="tb-cloud-lbl">Shell</span>
           </button>
-          <button type="button" class="tb-sync-btn" id="tb-sync-btn" title="Sincronizar agora">↻</button>
+          <button type="button" class="tb-sync-btn" id="tb-sync-btn" title="Sincronizar save agora">↻</button>
         </div>
       </div>
-      <div class="tb-chips">
-        <span class="tb-chip gold" id="tb-lv-chip">Lv <strong>—</strong></span>
-        <span class="tb-chip" id="tb-cards-chip">Cards <strong>—</strong></span>
-        <span class="tb-chip" id="tb-extra-chip" style="flex:0 1 auto;">Kills <strong>—</strong></span>
-        <span class="tb-chip push-right" id="tb-files-chip" title="Arquivos locais">13/13</span>
+      <!-- Linha 2: Bônus Permanentes, Merchant, Queue, Session Stats -->
+      <div class="tb-btn-row">
+        <button type="button" class="tb-btn gold" id="tb-bonuses-btn">✦ <strong>Bonuses</strong></button>
+        <button type="button" class="tb-btn gold" id="tb-merchant-btn">Merchant</button>
+        <button type="button" class="tb-btn blue" id="tb-queue-btn">Queue <strong>0</strong></button>
+        <button type="button" class="tb-btn" id="tb-stats-btn"><strong>Stats</strong></button>
+      </div>
+      <!-- Linha 3: Slayer, Elixirs, Loadouts, Trial/Pass ou Rift -->
+      <div class="tb-btn-row">
+        <button type="button" class="tb-btn green" id="tb-slayer-btn">Slayer</button>
+        <button type="button" class="tb-btn purple" id="tb-elixir-btn">Elixirs</button>
+        <button type="button" class="tb-btn" id="tb-loadouts-btn"><strong>Loadouts</strong></button>
+        <button type="button" class="tb-btn purple" id="tb-pass-btn">Rift</button>
+      </div>
+      <!-- Linha 4: Skills, Card Book, Masteries, Wiki -->
+      <div class="tb-btn-row">
+        <button type="button" class="tb-btn" id="tb-skills-btn">Skills <strong>—</strong></button>
+        <button type="button" class="tb-btn" id="tb-cards-btn">Cards <strong>—</strong></button>
+        <button type="button" class="tb-btn" id="tb-masteries-btn"><strong>Masteries</strong></button>
+        <button type="button" class="tb-btn" id="tb-wiki-btn"><strong>Wiki</strong></button>
       </div>
     </div>
     <iframe id="game-frame" title="Rivenfall Idle RPG"></iframe>
@@ -1139,8 +1203,6 @@
         const hdrBadge = document.getElementById('hdr-files-badge');
         hdrBadge.textContent = `${presentCount}/${requiredFiles.length}`;
         hdrBadge.className = 'badge ' + (missing.length === 0 ? 'ok' : 'warn');
-        const tbFiles = document.getElementById('tb-files-chip');
-        if (tbFiles) tbFiles.innerHTML = `<strong>${presentCount}/${requiredFiles.length}</strong>`;
 
         document.getElementById('storage-size-badge').textContent = fmtBytes(totalBytes);
 
@@ -1568,10 +1630,24 @@
                 sTag.textContent = sRec.content;
                 iDoc.body.appendChild(sTag);
               }
-              // Lightweight read-only bridge for the Shell Top Bar (no game files modified)
+              // Lightweight HUD + Action bridge for the 4-line Shell Top Bar
               const bridgeTag = iDoc.createElement('script');
               bridgeTag.setAttribute('data-local-file', '__shell_hud_bridge');
               bridgeTag.textContent = `
+                window.__fmtShortMs = function (ms) {
+                  var s = Math.max(0, Math.ceil((ms || 0) / 1000));
+                  if (s >= 3600) {
+                    var h = Math.floor(s / 3600);
+                    var m = Math.floor((s % 3600) / 60);
+                    return h + 'h' + (m > 0 ? m + 'm' : '');
+                  }
+                  if (s >= 60) {
+                    var mn = Math.floor(s / 60);
+                    var sc = s % 60;
+                    return mn >= 10 ? (mn + 'm') : (mn + 'm' + (sc > 0 ? sc + 's' : ''));
+                  }
+                  return s + 's';
+                };
                 window.__getShellHud = function () {
                   try {
                     var cp = typeof getPlayerCombatPower === 'function' ? getPlayerCombatPower() : null;
@@ -1586,29 +1662,87 @@
                     }
                     var ownedCards = (typeof save !== 'undefined' && save.data && save.data.cards && save.data.cards.owned)
                       ? Object.values(save.data.cards.owned).filter(function (v) { return v > 0; }).length : 0;
-                    var totalKills = (typeof save !== 'undefined' && save.data && save.data.records)
-                      ? (save.data.records.totalKills || 0) : 0;
-                    var slayerTask = (typeof save !== 'undefined' && save.data && save.data.slayer)
-                      ? save.data.slayer.task : null;
-                    var slayerTxt = (slayerTask && typeof MONSTERS !== 'undefined' && MONSTERS[slayerTask.monsterId])
-                      ? (MONSTERS[slayerTask.monsterId].name + ' ' + slayerTask.progress + '/' + slayerTask.target) : null;
+
+                    var merchMs = 0;
+                    if (typeof getMerchantStock === 'function') {
+                      var mst = getMerchantStock();
+                      if (mst && mst.nextRefreshMs) merchMs = mst.nextRefreshMs;
+                    }
+
+                    var slayerTask = (typeof save !== 'undefined' && save.data && save.data.slayer) ? save.data.slayer.task : null;
+                    var slayerProg = (slayerTask && typeof MONSTERS !== 'undefined' && MONSTERS[slayerTask.monsterId])
+                      ? (slayerTask.progress + '/' + slayerTask.target) : null;
+
+                    var maxElx = typeof getMaxElixirSlots === 'function' ? getMaxElixirSlots() : 1;
+                    var elxArr = (typeof save !== 'undefined' && save.data && save.data.elixirs) ? save.data.elixirs.slice(0, maxElx) : [];
+                    var elxEquipped = 0;
+                    var elxActiveMs = 0;
+                    for (var ei = 0; ei < elxArr.length; ei++) {
+                      if (elxArr[ei] && elxArr[ei].itemId) {
+                        elxEquipped++;
+                        if (elxArr[ei].remainingMs > 0 && (elxActiveMs === 0 || elxArr[ei].remainingMs < elxActiveMs)) {
+                          elxActiveMs = elxArr[ei].remainingMs;
+                        }
+                      }
+                    }
+
+                    var riftUnlocked = typeof isEndlessRiftUnlocked === 'function' ? isEndlessRiftUnlocked() : false;
+                    var riftBest = (typeof save !== 'undefined' && save.data && save.data.rift) ? (save.data.rift.highestFloor || 0) : 0;
+
                     var trialTxt = (tr && typeof CARDS_DB !== 'undefined' && CARDS_DB[tr.cardId])
-                      ? (CARDS_DB[tr.cardId].abbr + ' (' + (typeof formatDuration === 'function' ? formatDuration(tr.remainingMs) : Math.ceil(tr.remainingMs / 60000) + 'm') + ')') : null;
+                      ? (CARDS_DB[tr.cardId].abbr + ' ' + window.__fmtShortMs(tr.remainingMs)) : null;
                     var upTxt = up
-                      ? ((up.tier === 'ember' ? '★★' : '★') + 'Pass (' + (typeof formatDuration === 'function' ? formatDuration(up.remainingMs) : Math.ceil(up.remainingMs / 60000) + 'm') + ')') : null;
+                      ? ((up.tier === 'ember' ? '★★' : '★') + 'Pass ' + window.__fmtShortMs(up.remainingMs)) : null;
+
                     return {
                       cp: cp ? cp.power : 0,
                       rankName: cp && cp.rank ? cp.rank.name : '',
                       rankColor: cp && cp.rank ? cp.rank.color : '#c9a24b',
                       totLv: totLv,
                       ownedCards: ownedCards,
-                      totalKills: totalKills,
+                      merchTxt: merchMs > 0 ? window.__fmtShortMs(merchMs) : '',
                       queueLen: q ? q.length : 0,
-                      slayerTxt: slayerTxt,
+                      slayerProg: slayerProg,
+                      elxEquipped: elxEquipped,
+                      maxElx: maxElx,
+                      elxTxt: elxActiveMs > 0 ? window.__fmtShortMs(elxActiveMs) : '',
                       trialTxt: trialTxt,
-                      upTxt: upTxt
+                      upTxt: upTxt,
+                      riftUnlocked: riftUnlocked,
+                      riftBest: riftBest
                     };
                   } catch (e) { return null; }
+                };
+
+                window.__runShellAction = function (act) {
+                  try {
+                    var openProfileSub = function (sub) {
+                      if (typeof closeModal === 'function') closeModal();
+                      var navBtns = document.querySelectorAll('nav button');
+                      if (typeof switchTab === 'function') switchTab('profile', navBtns[4] || null);
+                      if (typeof setProfileSubView === 'function') setProfileSubView(sub);
+                    };
+                    if (act === 'profile') openProfileSub('home');
+                    else if (act === 'cp' && typeof openCombatPowerModal === 'function') openCombatPowerModal();
+                    else if (act === 'bonuses' && typeof openPermBonusesModal === 'function') openPermBonusesModal();
+                    else if (act === 'merchant' && typeof openTravelingMerchantModal === 'function') openTravelingMerchantModal();
+                    else if (act === 'queue' && typeof openActionQueueModal === 'function') openActionQueueModal();
+                    else if (act === 'stats' && typeof openSessionOverviewModal === 'function') openSessionOverviewModal();
+                    else if (act === 'slayer' && typeof openSlayerTaskModal === 'function') openSlayerTaskModal();
+                    else if (act === 'elixirs' && typeof openElixirPicker === 'function') openElixirPicker();
+                    else if (act === 'loadouts' && typeof openLoadoutPicker === 'function') openLoadoutPicker('combat');
+                    else if (act === 'pass_or_rift') {
+                      var up = typeof getActiveUniversalPass === 'function' ? getActiveUniversalPass() : null;
+                      var tr = typeof getActiveCardTrial === 'function' ? getActiveCardTrial() : null;
+                      if (up && typeof openUniversalPassStatusModal === 'function') openUniversalPassStatusModal();
+                      else if (tr && tr.cardId && typeof openCardInfoModal === 'function') openCardInfoModal(tr.cardId);
+                      else if (typeof openEndlessRiftModal === 'function') openEndlessRiftModal();
+                    }
+                    else if (act === 'skills') openProfileSub('skills');
+                    else if (act === 'cards') openProfileSub('cardbook');
+                    else if (act === 'masteries') openProfileSub('masteries');
+                    else if (act === 'wiki') openProfileSub('wiki');
+                  } catch (e) {}
                 };
               `;
               iDoc.body.appendChild(bridgeTag);
@@ -1645,8 +1779,18 @@
       }
 
       /* ======================================================================
-         INTEGRATED TOP SHELL BAR (LIVE GAME HUD + CLOUD / FILES ACCESS)
+         INTEGRATED 4-LINE TOP SHELL BAR (ALL CLICKABLE + LIVE HUD)
          ====================================================================== */
+      function runGameAction(act) {
+        if (!isGameRunning) return;
+        const frame = document.getElementById('game-frame');
+        try {
+          if (frame?.contentWindow && typeof frame.contentWindow.__runShellAction === 'function') {
+            frame.contentWindow.__runShellAction(act);
+          }
+        } catch (e) {}
+      }
+
       function updateShellTopbarHud() {
         if (!isGameRunning) return;
         const frame = document.getElementById('game-frame');
@@ -1658,51 +1802,67 @@
         } catch (e) {}
         if (!hud) return;
 
-        const cpPill = document.getElementById('tb-cp-pill');
-        if (cpPill) {
-          cpPill.style.color = hud.rankColor || 'var(--gold)';
-          cpPill.textContent = hud.rankName ? `⚔ ${hud.rankName} • ${fmtNum(hud.cp)}` : `⚔ ${fmtNum(hud.cp)} CP`;
+        // Linha 1: Combat Power
+        const cpBtn = document.getElementById('tb-cp-btn');
+        if (cpBtn) {
+          cpBtn.style.color = hud.rankColor || 'var(--gold)';
+          cpBtn.textContent = hud.rankName ? `⚔ ${hud.rankName} • ${fmtNum(hud.cp)}` : `⚔ ${fmtNum(hud.cp)} CP`;
         }
 
-        const lvChip = document.getElementById('tb-lv-chip');
-        if (lvChip) lvChip.innerHTML = `Total <strong>Lv.${hud.totLv}</strong>`;
+        // Linha 2: Merchant & Queue
+        const merchBtn = document.getElementById('tb-merchant-btn');
+        if (merchBtn) {
+          merchBtn.innerHTML = hud.merchTxt ? `Merchant <strong>${hud.merchTxt}</strong>` : `<strong>Merchant</strong>`;
+        }
+        const qBtn = document.getElementById('tb-queue-btn');
+        if (qBtn) {
+          qBtn.className = 'tb-btn ' + (hud.queueLen > 0 ? 'gold' : 'blue');
+          qBtn.innerHTML = `Queue <strong>(${hud.queueLen})</strong>`;
+        }
 
-        const cardsChip = document.getElementById('tb-cards-chip');
-        if (cardsChip) cardsChip.innerHTML = `Cards <strong>${hud.ownedCards}/77</strong>`;
-
-        const extraChip = document.getElementById('tb-extra-chip');
-        if (extraChip) {
+        // Linha 3: Slayer, Elixirs & Trial/Pass/Rift
+        const slBtn = document.getElementById('tb-slayer-btn');
+        if (slBtn) {
+          slBtn.className = 'tb-btn ' + (hud.slayerProg ? 'green' : '');
+          slBtn.innerHTML = hud.slayerProg ? `Slayer <strong>${hud.slayerProg}</strong>` : `<strong>Slayer</strong>`;
+        }
+        const elxBtn = document.getElementById('tb-elixir-btn');
+        if (elxBtn) {
+          elxBtn.className = 'tb-btn ' + (hud.elxTxt ? 'purple' : '');
+          elxBtn.innerHTML = hud.elxTxt
+            ? `Elixir <strong>${hud.elxTxt}</strong>`
+            : `Elixirs <strong>${hud.elxEquipped}/${hud.maxElx}</strong>`;
+        }
+        const passBtn = document.getElementById('tb-pass-btn');
+        if (passBtn) {
           if (hud.upTxt) {
-            extraChip.className = 'tb-chip crimson';
-            extraChip.innerHTML = `<strong>${hud.upTxt}</strong>`;
+            passBtn.className = 'tb-btn crimson';
+            passBtn.innerHTML = `<strong>${hud.upTxt}</strong>`;
           } else if (hud.trialTxt) {
-            extraChip.className = 'tb-chip purple';
-            extraChip.innerHTML = `Trial <strong>${hud.trialTxt}</strong>`;
-          } else if (hud.slayerTxt) {
-            extraChip.className = 'tb-chip green';
-            extraChip.innerHTML = `Slayer <strong>${hud.slayerTxt}</strong>`;
+            passBtn.className = 'tb-btn purple';
+            passBtn.innerHTML = `Trial <strong>${hud.trialTxt}</strong>`;
+          } else if (hud.riftUnlocked) {
+            passBtn.className = 'tb-btn purple';
+            passBtn.innerHTML = `Rift <strong>F${hud.riftBest}</strong>`;
           } else {
-            extraChip.className = 'tb-chip';
-            extraChip.innerHTML = `Kills <strong>${fmtNum(hud.totalKills)}</strong>`;
+            passBtn.className = 'tb-btn';
+            passBtn.innerHTML = `<strong>Rift</strong>`;
           }
         }
 
-        const filesChip = document.getElementById('tb-files-chip');
-        if (filesChip) {
-          if (hud.queueLen > 0) {
-            filesChip.className = 'tb-chip gold push-right';
-            filesChip.innerHTML = `Q <strong>${hud.queueLen}</strong>`;
-          } else {
-            const presentCount = requiredFiles.length - getMissingFiles().length;
-            filesChip.className = 'tb-chip push-right';
-            filesChip.innerHTML = `<strong>${presentCount}/${requiredFiles.length}</strong>`;
-          }
-        }
+        // Linha 4: Skills & Cards
+        const skBtn = document.getElementById('tb-skills-btn');
+        if (skBtn) skBtn.innerHTML = `Skills <strong>${hud.totLv}</strong>`;
+        const cdBtn = document.getElementById('tb-cards-btn');
+        if (cdBtn) cdBtn.innerHTML = `Cards <strong>${hud.ownedCards}/77</strong>`;
       }
 
       function initTopbarEvents() {
+        const isStandalone = window.navigator.standalone === true
+          || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if (isStandalone) document.documentElement.classList.add('ios-standalone');
+
         document.getElementById('tb-cloud-btn').onclick = () => showShellOverlay();
-        document.getElementById('tb-files-chip').onclick = () => showShellOverlay();
         document.getElementById('tb-sync-btn').onclick = () => {
           if (!hasCloudCfg()) {
             showShellOverlay();
@@ -1712,14 +1872,28 @@
           }
           pushSaveToGist({ silent: false });
         };
-        document.getElementById('tb-cp-pill').onclick = () => {
-          const frame = document.getElementById('game-frame');
-          try {
-            if (frame?.contentWindow && typeof frame.contentWindow.openCombatPowerModal === 'function') {
-              frame.contentWindow.openCombatPowerModal();
-            }
-          } catch (e) {}
-        };
+
+        const actionMap = [
+          ['tb-brand-btn', 'profile'],
+          ['tb-cp-btn', 'cp'],
+          ['tb-bonuses-btn', 'bonuses'],
+          ['tb-merchant-btn', 'merchant'],
+          ['tb-queue-btn', 'queue'],
+          ['tb-stats-btn', 'stats'],
+          ['tb-slayer-btn', 'slayer'],
+          ['tb-elixir-btn', 'elixirs'],
+          ['tb-loadouts-btn', 'loadouts'],
+          ['tb-pass-btn', 'pass_or_rift'],
+          ['tb-skills-btn', 'skills'],
+          ['tb-cards-btn', 'cards'],
+          ['tb-masteries-btn', 'masteries'],
+          ['tb-wiki-btn', 'wiki']
+        ];
+        actionMap.forEach(([id, act]) => {
+          const el = document.getElementById(id);
+          if (el) el.onclick = () => runGameAction(act);
+        });
+
         setInterval(() => {
           if (isGameRunning && !document.hidden) updateShellTopbarHud();
         }, 1000);
