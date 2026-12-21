@@ -106,20 +106,20 @@
       display: flex;
     }
 
-    /* 4-Line All-Clickable Medieval Top Bar (Alegreya + MedievalSharp, in-theme) */
+    /* Slim 1-Line Medieval Top Bar (Alegreya + MedievalSharp, in-theme) */
     #shell-topbar {
       flex: 0 0 auto;
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
-      padding: 8px 9px 8px;
+      padding: 6px 9px 6px;
       background: #090807;
       border-left: 2px solid #2b2319;
       border-right: 2px solid #2b2319;
-      border-bottom: 3px double #6e5638;
+      border-bottom: 2px solid #4f4030;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 0;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -725,10 +725,9 @@
   </style>
 </head>
 <body>
-  <!-- Fullscreen Game Host with 4-Line Clickable Top Bar -->
+  <!-- Fullscreen Game Host with Slim 1-Line Top Bar + In-Game Customizable Bottom Dock -->
   <div id="game-host">
     <div id="shell-topbar">
-      <!-- Linha 1: Marca + Combat Power + Cloud Save -->
       <div class="tb-row">
         <button type="button" class="tb-brand-btn" id="tb-brand-btn" title="Abrir Perfil">
           <img src="./icon.svg" alt="Rivenfall" />
@@ -743,27 +742,6 @@
           </button>
           <button type="button" class="tb-sync-btn" id="tb-sync-btn" title="Sincronizar save agora">↻</button>
         </div>
-      </div>
-      <!-- Linha 2: Bônus Permanentes, Merchant, Queue, Session Stats -->
-      <div class="tb-btn-row">
-        <button type="button" class="tb-btn gold" id="tb-bonuses-btn">✦ <strong>Bonuses</strong></button>
-        <button type="button" class="tb-btn gold" id="tb-merchant-btn">Merchant</button>
-        <button type="button" class="tb-btn blue" id="tb-queue-btn">Queue <strong>0</strong></button>
-        <button type="button" class="tb-btn" id="tb-stats-btn"><strong>Stats</strong></button>
-      </div>
-      <!-- Linha 3: Slayer, Elixirs, Loadouts, Trial/Pass ou Rift -->
-      <div class="tb-btn-row">
-        <button type="button" class="tb-btn green" id="tb-slayer-btn">Slayer</button>
-        <button type="button" class="tb-btn purple" id="tb-elixir-btn">Elixirs</button>
-        <button type="button" class="tb-btn" id="tb-loadouts-btn"><strong>Loadouts</strong></button>
-        <button type="button" class="tb-btn purple" id="tb-pass-btn">Rift</button>
-      </div>
-      <!-- Linha 4: Skills, Card Book, Masteries, Wiki -->
-      <div class="tb-btn-row">
-        <button type="button" class="tb-btn" id="tb-skills-btn">Skills <strong>—</strong></button>
-        <button type="button" class="tb-btn" id="tb-cards-btn">Cards <strong>—</strong></button>
-        <button type="button" class="tb-btn" id="tb-masteries-btn"><strong>Masteries</strong></button>
-        <button type="button" class="tb-btn" id="tb-wiki-btn"><strong>Wiki</strong></button>
       </div>
     </div>
     <iframe id="game-frame" title="Rivenfall Idle RPG"></iframe>
@@ -1639,23 +1617,263 @@
                 sTag.textContent = sRec.content;
                 iDoc.body.appendChild(sTag);
               }
-              // Lightweight HUD + Action bridge for the 4-line Shell Top Bar
+              // Inject Option 3 Customizable 1-Line Bottom Dock + Drawer CSS into game iframe
+              const dockCss = iDoc.createElement('style');
+              dockCss.setAttribute('data-local-file', '__shell_dock_css');
+              dockCss.textContent = `
+                #shell-dock-bar {
+                  position: relative;
+                  flex: 0 0 auto;
+                  width: 100%;
+                  max-width: 520px;
+                  padding: 4px 6px;
+                  background: #090807;
+                  border-top: 1.5px solid #4f4030;
+                  display: flex;
+                  align-items: center;
+                  gap: 5px;
+                  z-index: 55;
+                  user-select: none;
+                  -webkit-user-select: none;
+                }
+                #shell-dock-items {
+                  flex: 1 1 auto;
+                  min-width: 0;
+                  display: flex;
+                  align-items: stretch;
+                  gap: 4px;
+                  overflow-x: auto;
+                  scrollbar-width: none;
+                  -webkit-overflow-scrolling: touch;
+                }
+                #shell-dock-items::-webkit-scrollbar { display: none; }
+                #shell-dock-bar button.sd-btn,
+                #shell-dock-drawer button.sd-btn {
+                  font-family: 'Alegreya', Georgia, serif !important;
+                  font-size: 12px !important;
+                  font-weight: 700 !important;
+                  line-height: 1.15 !important;
+                  color: var(--muted) !important;
+                  background: #060605 !important;
+                  border: 1.5px solid #3d3225 !important;
+                  border-image: none !important;
+                  border-radius: 7px 3px 6px 4px / 3px 6px 4px 7px !important;
+                  padding: 4px 6px !important;
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 3px;
+                  white-space: nowrap;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  font-variant-numeric: tabular-nums;
+                  box-shadow: none !important;
+                  text-shadow: none !important;
+                  cursor: pointer;
+                }
+                #shell-dock-items button.sd-btn {
+                  flex: 1 1 0;
+                  min-width: 68px;
+                }
+                #shell-dock-bar button.sd-btn strong,
+                #shell-dock-drawer button.sd-btn strong {
+                  color: var(--text);
+                  font-weight: 700;
+                }
+                #shell-dock-bar button.sd-btn.gold,
+                #shell-dock-drawer button.sd-btn.gold { border-color: rgba(154,123,62,0.72) !important; color: var(--gold) !important; }
+                #shell-dock-bar button.sd-btn.gold strong,
+                #shell-dock-drawer button.sd-btn.gold strong { color: #e5be63; }
+                #shell-dock-bar button.sd-btn.green,
+                #shell-dock-drawer button.sd-btn.green { border-color: rgba(99,158,103,0.62) !important; color: var(--green) !important; }
+                #shell-dock-bar button.sd-btn.green strong,
+                #shell-dock-drawer button.sd-btn.green strong { color: #7ec482; }
+                #shell-dock-bar button.sd-btn.purple,
+                #shell-dock-drawer button.sd-btn.purple { border-color: rgba(168,130,196,0.62) !important; color: var(--purple) !important; }
+                #shell-dock-bar button.sd-btn.purple strong,
+                #shell-dock-drawer button.sd-btn.purple strong { color: #c4a0e0; }
+                #shell-dock-bar button.sd-btn.blue,
+                #shell-dock-drawer button.sd-btn.blue { border-color: rgba(110,158,194,0.62) !important; color: var(--accent) !important; }
+                #shell-dock-bar button.sd-btn.blue strong,
+                #shell-dock-drawer button.sd-btn.blue strong { color: #8ec0e6; }
+                #shell-dock-bar button.sd-btn.crimson,
+                #shell-dock-drawer button.sd-btn.crimson { border-color: rgba(224,72,62,0.72) !important; color: #ff8a80 !important; background: rgba(224,72,62,0.10) !important; }
+                #shell-dock-bar button.sd-btn.crimson strong,
+                #shell-dock-drawer button.sd-btn.crimson strong { color: #ff9e96; }
+
+                #shell-dock-more-btn {
+                  flex: 0 0 auto !important;
+                  position: relative;
+                  min-width: 34px !important;
+                  padding: 4px 8px !important;
+                  border-color: var(--border-gold) !important;
+                  background: #14110c !important;
+                  color: var(--gold) !important;
+                  font-size: 13px !important;
+                }
+                #shell-dock-more-btn.open {
+                  background: #241d11 !important;
+                  color: #f5c542 !important;
+                }
+                #shell-dock-more-dot {
+                  position: absolute;
+                  top: 2px;
+                  right: 2px;
+                  width: 6px;
+                  height: 6px;
+                  border-radius: 50%;
+                  background: #c084fc;
+                  display: none;
+                }
+
+                #shell-dock-backdrop {
+                  position: fixed;
+                  inset: 0;
+                  z-index: 54;
+                  background: rgba(0, 0, 0, 0.56);
+                  display: none;
+                }
+                #shell-dock-backdrop.open { display: block; }
+
+                #shell-dock-drawer {
+                  position: fixed;
+                  left: 50%;
+                  transform: translateX(-50%);
+                  bottom: 112px;
+                  width: calc(100% - 16px);
+                  max-width: 504px;
+                  max-height: 62vh;
+                  overflow-y: auto;
+                  -webkit-overflow-scrolling: touch;
+                  overscroll-behavior: contain;
+                  z-index: 56;
+                  background: #0d0b09;
+                  border: 2px solid #9a7b3e;
+                  border-radius: 10px;
+                  padding: 9px;
+                  display: none;
+                  flex-direction: column;
+                  gap: 7px;
+                  box-shadow: 0 -6px 24px rgba(0,0,0,0.85) !important;
+                }
+                #shell-dock-drawer.open { display: flex; }
+
+                .sd-hdr {
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 6px;
+                }
+                .sd-hdr-title {
+                  font-family: 'MedievalSharp', Georgia, serif;
+                  font-size: 13.5px;
+                  color: #d6b262;
+                  letter-spacing: 0.3px;
+                }
+                .sd-hdr-actions {
+                  display: flex;
+                  align-items: center;
+                  gap: 5px;
+                }
+                .sd-grid {
+                  display: grid;
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  gap: 5px;
+                }
+                .sd-edit-sec {
+                  font-family: 'Chakra Petch', system-ui, sans-serif;
+                  font-size: 10px;
+                  font-weight: 700;
+                  color: var(--muted);
+                  text-transform: uppercase;
+                  letter-spacing: 0.4px;
+                  margin-top: 2px;
+                }
+                .sd-edit-list {
+                  display: flex;
+                  flex-direction: column;
+                  gap: 4px;
+                }
+                .sd-edit-row {
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 6px;
+                  padding: 4px 7px;
+                  background: #060605;
+                  border: 1px solid #3d3225;
+                  border-radius: 6px;
+                  font-family: 'Alegreya', Georgia, serif;
+                  font-size: 12.5px;
+                  font-weight: 700;
+                  color: var(--text);
+                }
+                .sd-edit-row.pinned {
+                  border-color: rgba(154,123,62,0.7);
+                  background: rgba(201,162,75,0.08);
+                }
+                .sd-edit-ctrls {
+                  display: flex;
+                  align-items: center;
+                  gap: 4px;
+                  flex-shrink: 0;
+                }
+                #shell-dock-drawer button.sd-mini {
+                  font-family: 'Chakra Petch', system-ui, sans-serif !important;
+                  font-size: 10.5px !important;
+                  font-weight: 700 !important;
+                  padding: 2px 7px !important;
+                  border-radius: 5px !important;
+                  border: 1px solid #4f4030 !important;
+                  border-image: none !important;
+                  background: #17140f !important;
+                  color: var(--text) !important;
+                  box-shadow: none !important;
+                  text-shadow: none !important;
+                }
+                #shell-dock-drawer button.sd-mini.gold { border-color: #c9a24b !important; color: #f5c542 !important; }
+                #shell-dock-drawer button.sd-mini.danger { border-color: #b05050 !important; color: #e07a6e !important; }
+                #shell-dock-drawer button.sd-mini.green { border-color: #52825c !important; color: #4ade80 !important; }
+                .sd-empty-note {
+                  font-family: 'Alegreya', Georgia, serif;
+                  font-size: 12px;
+                  color: var(--muted);
+                  text-align: center;
+                  padding: 6px 4px;
+                }
+              `;
+              iDoc.head.appendChild(dockCss);
+
+              // Lightweight HUD + Action + Customizable 1-Line Bottom Dock inside game iframe
               const bridgeTag = iDoc.createElement('script');
               bridgeTag.setAttribute('data-local-file', '__shell_hud_bridge');
               bridgeTag.textContent = `
                 window.__fmtShortMs = function (ms) {
-                  var s = Math.max(0, Math.ceil((ms || 0) / 1000));
-                  if (s >= 3600) {
-                    var h = Math.floor(s / 3600);
-                    var m = Math.floor((s % 3600) / 60);
-                    return h + 'h' + (m > 0 ? m + 'm' : '');
+                  var m = Math.ceil((ms || 0) / 60000);
+                  if (m <= 0) return '<1m';
+                  if (m >= 60) {
+                    var h = Math.floor(m / 60);
+                    var rm = m % 60;
+                    return h + 'h' + (rm > 0 ? rm + 'm' : '');
                   }
-                  if (s >= 60) {
-                    var mn = Math.floor(s / 60);
-                    var sc = s % 60;
-                    return mn >= 10 ? (mn + 'm') : (mn + 'm' + (sc > 0 ? sc + 's' : ''));
+                  return m + 'm';
+                };
+                window.__shortElixirType = function (itemId, compact) {
+                  var raw = '';
+                  if (typeof getItemMeta === 'function') {
+                    var meta = getItemMeta(itemId);
+                    if (meta && meta.name) raw = meta.name.replace(/^Elixir of\s+/i, '');
                   }
-                  return s + 's';
+                  if (!raw) raw = String(itemId || '').replace(/^elixir_/i, '');
+                  if (!compact) return raw;
+                  var map = {
+                    Fury: 'Fury',
+                    Ironbark: 'Iron',
+                    Swiftness: 'Swift',
+                    Fortune: 'Fort',
+                    Brutality: 'Brut'
+                  };
+                  return map[raw] || (raw.length > 5 ? raw.slice(0, 5) : raw);
                 };
                 window.__getShellHud = function () {
                   try {
@@ -1684,15 +1902,19 @@
 
                     var maxElx = typeof getMaxElixirSlots === 'function' ? getMaxElixirSlots() : 1;
                     var elxArr = (typeof save !== 'undefined' && save.data && save.data.elixirs) ? save.data.elixirs.slice(0, maxElx) : [];
-                    var elxEquipped = 0;
-                    var elxActiveMs = 0;
+                    var elxIds = [];
+                    var elxRunning = false;
                     for (var ei = 0; ei < elxArr.length; ei++) {
                       if (elxArr[ei] && elxArr[ei].itemId) {
-                        elxEquipped++;
-                        if (elxArr[ei].remainingMs > 0 && (elxActiveMs === 0 || elxArr[ei].remainingMs < elxActiveMs)) {
-                          elxActiveMs = elxArr[ei].remainingMs;
-                        }
+                        elxIds.push(elxArr[ei].itemId);
+                        if (elxArr[ei].remainingMs > 0) elxRunning = true;
                       }
+                    }
+                    var elxTypesTxt = '';
+                    if (elxIds.length === 1) {
+                      elxTypesTxt = window.__shortElixirType(elxIds[0], false);
+                    } else if (elxIds.length >= 2) {
+                      elxTypesTxt = window.__shortElixirType(elxIds[0], true) + ' • ' + window.__shortElixirType(elxIds[1], true);
                     }
 
                     var riftUnlocked = typeof isEndlessRiftUnlocked === 'function' ? isEndlessRiftUnlocked() : false;
@@ -1712,9 +1934,10 @@
                       merchTxt: merchMs > 0 ? window.__fmtShortMs(merchMs) : '',
                       queueLen: q ? q.length : 0,
                       slayerProg: slayerProg,
-                      elxEquipped: elxEquipped,
+                      elxEquipped: elxIds.length,
                       maxElx: maxElx,
-                      elxTxt: elxActiveMs > 0 ? window.__fmtShortMs(elxActiveMs) : '',
+                      elxRunning: elxRunning,
+                      elxTypesTxt: elxTypesTxt,
                       trialTxt: trialTxt,
                       upTxt: upTxt,
                       riftUnlocked: riftUnlocked,
@@ -1754,14 +1977,307 @@
                   } catch (e) {}
                 };
 
+                // Option 3: Customizable 1-Line Bottom Dock + Expandable Drawer (+) with live show/hide & reorder
+                (function initShellDock() {
+                  var DOCK_KEY = 'rivenfall_shell_dock_pinned_v1';
+                  var ALL_IDS = [
+                    'bonuses', 'merchant', 'slayer', 'elixirs',
+                    'queue', 'stats', 'loadouts', 'pass_or_rift',
+                    'skills', 'cards', 'masteries', 'wiki'
+                  ];
+                  var DEFAULT_PINNED = ['bonuses', 'merchant', 'slayer', 'elixirs'];
+                  var STATIC_NAMES = {
+                    bonuses: '✦ Bonuses',
+                    merchant: 'Merchant',
+                    slayer: 'Slayer',
+                    elixirs: 'Elixirs',
+                    queue: 'Queue',
+                    stats: 'Stats',
+                    loadouts: 'Loadouts',
+                    pass_or_rift: 'Trial / Rift',
+                    skills: 'Skills',
+                    cards: 'Cards',
+                    masteries: 'Masteries',
+                    wiki: 'Wiki'
+                  };
+
+                  var drawerOpen = false;
+                  var editMode = false;
+                  var lastRenderKey = '';
+
+                  function loadPinned() {
+                    try {
+                      var raw = localStorage.getItem(DOCK_KEY);
+                      if (raw) {
+                        var arr = JSON.parse(raw);
+                        if (Array.isArray(arr)) {
+                          var clean = arr.filter(function (id, idx) {
+                            return ALL_IDS.indexOf(id) !== -1 && arr.indexOf(id) === idx;
+                          });
+                          return clean;
+                        }
+                      }
+                    } catch (e) {}
+                    return DEFAULT_PINNED.slice();
+                  }
+
+                  var pinnedIds = loadPinned();
+
+                  function savePinned() {
+                    try { localStorage.setItem(DOCK_KEY, JSON.stringify(pinnedIds)); } catch (e) {}
+                  }
+
+                  function getBtnView(id, hud) {
+                    hud = hud || {};
+                    if (id === 'bonuses') return { cls: 'gold', html: '✦ <strong>Bonuses</strong>' };
+                    if (id === 'merchant') return { cls: 'gold', html: hud.merchTxt ? ('Merchant <strong>' + hud.merchTxt + '</strong>') : '<strong>Merchant</strong>' };
+                    if (id === 'queue') return { cls: hud.queueLen > 0 ? 'gold' : 'blue', html: 'Queue <strong>(' + (hud.queueLen || 0) + ')</strong>' };
+                    if (id === 'stats') return { cls: '', html: '<strong>Stats</strong>' };
+                    if (id === 'slayer') return { cls: hud.slayerProg ? 'green' : '', html: hud.slayerProg ? ('Slayer <strong>' + hud.slayerProg + '</strong>') : '<strong>Slayer</strong>' };
+                    if (id === 'elixirs') return { cls: hud.elxTypesTxt ? 'purple' : '', html: hud.elxTypesTxt ? ('<strong>' + hud.elxTypesTxt + '</strong>') : ('Elixirs <strong>0/' + (hud.maxElx || 1) + '</strong>') };
+                    if (id === 'loadouts') return { cls: '', html: '<strong>Loadouts</strong>' };
+                    if (id === 'pass_or_rift') {
+                      if (hud.upTxt) return { cls: 'crimson', html: '<strong>' + hud.upTxt + '</strong>' };
+                      if (hud.trialTxt) return { cls: 'purple', html: 'Trial <strong>' + hud.trialTxt + '</strong>' };
+                      if (hud.riftUnlocked) return { cls: 'purple', html: 'Rift <strong>F' + (hud.riftBest || 0) + '</strong>' };
+                      return { cls: '', html: '<strong>Rift</strong>' };
+                    }
+                    if (id === 'skills') return { cls: '', html: 'Skills <strong>' + (hud.totLv || '—') + '</strong>' };
+                    if (id === 'cards') return { cls: '', html: 'Cards <strong>' + (hud.ownedCards != null ? hud.ownedCards : '—') + '/77</strong>' };
+                    if (id === 'masteries') return { cls: '', html: '<strong>Masteries</strong>' };
+                    if (id === 'wiki') return { cls: '', html: '<strong>Wiki</strong>' };
+                    return { cls: '', html: '<strong>' + id + '</strong>' };
+                  }
+
+                  var navEl = document.querySelector('nav');
+                  if (!navEl) return;
+
+                  var dockBar = document.createElement('div');
+                  dockBar.id = 'shell-dock-bar';
+                  dockBar.innerHTML = '<div id="shell-dock-items"></div><button type="button" class="sd-btn" id="shell-dock-more-btn" title="Mais atalhos / Editar barra">+<span id="shell-dock-more-dot"></span></button>';
+                  navEl.insertAdjacentElement('beforebegin', dockBar);
+
+                  var backdrop = document.createElement('div');
+                  backdrop.id = 'shell-dock-backdrop';
+                  document.body.appendChild(backdrop);
+
+                  var drawer = document.createElement('div');
+                  drawer.id = 'shell-dock-drawer';
+                  document.body.appendChild(drawer);
+
+                  function positionDrawer() {
+                    var navH = navEl.getBoundingClientRect().height || 74;
+                    var dockH = dockBar.getBoundingClientRect().height || 38;
+                    drawer.style.bottom = Math.round(navH + dockH + 6) + 'px';
+                  }
+
+                  function closeDrawer() {
+                    drawerOpen = false;
+                    editMode = false;
+                    drawer.classList.remove('open');
+                    backdrop.classList.remove('open');
+                    var mb = document.getElementById('shell-dock-more-btn');
+                    if (mb) {
+                      mb.classList.remove('open');
+                      mb.firstChild.nodeValue = '+';
+                    }
+                  }
+
+                  function openDrawer() {
+                    positionDrawer();
+                    drawerOpen = true;
+                    drawer.classList.add('open');
+                    backdrop.classList.add('open');
+                    var mb = document.getElementById('shell-dock-more-btn');
+                    if (mb) {
+                      mb.classList.add('open');
+                      mb.firstChild.nodeValue = '✕';
+                    }
+                    renderDrawer(true);
+                  }
+
+                  backdrop.onclick = closeDrawer;
+                  document.getElementById('shell-dock-more-btn').onclick = function () {
+                    if (drawerOpen) closeDrawer();
+                    else openDrawer();
+                  };
+
+                  function renderDockBar(hud) {
+                    var itemsEl = document.getElementById('shell-dock-items');
+                    if (!itemsEl) return;
+                    if (!pinnedIds.length) {
+                      itemsEl.innerHTML = '<span style="font-size:11.5px;color:var(--muted);padding:0 6px;align-self:center;">Toque em + para escolher atalhos</span>';
+                    } else {
+                      var frag = '';
+                      for (var i = 0; i < pinnedIds.length; i++) {
+                        var id = pinnedIds[i];
+                        var v = getBtnView(id, hud);
+                        frag += '<button type="button" class="sd-btn ' + v.cls + '" data-sd-act="' + id + '">' + v.html + '</button>';
+                      }
+                      itemsEl.innerHTML = frag;
+                      var btns = itemsEl.querySelectorAll('button[data-sd-act]');
+                      for (var b = 0; b < btns.length; b++) {
+                        btns[b].onclick = function () {
+                          var act = this.getAttribute('data-sd-act');
+                          if (drawerOpen) closeDrawer();
+                          window.__runShellAction(act);
+                        };
+                      }
+                    }
+
+                    // Show purple dot on "+" if there's an active Trial/Pass or queued items hidden inside
+                    var dot = document.getElementById('shell-dock-more-dot');
+                    if (dot && hud) {
+                      var hasHiddenAlert = (pinnedIds.indexOf('pass_or_rift') === -1 && (hud.upTxt || hud.trialTxt))
+                        || (pinnedIds.indexOf('queue') === -1 && (hud.queueLen || 0) > 0);
+                      dot.style.display = hasHiddenAlert ? 'block' : 'none';
+                    }
+                  }
+
+                  function renderDrawer(force) {
+                    if (!drawerOpen && !force) return;
+                    var hud = window.__getShellHud ? window.__getShellHud() : {};
+                    var hiddenIds = ALL_IDS.filter(function (id) { return pinnedIds.indexOf(id) === -1; });
+
+                    if (!editMode) {
+                      var gridHtml = hiddenIds.length
+                        ? '<div class="sd-grid">' + hiddenIds.map(function (id) {
+                            var v = getBtnView(id, hud);
+                            return '<button type="button" class="sd-btn ' + v.cls + '" data-sd-act="' + id + '">' + v.html + '</button>';
+                          }).join('') + '</div>'
+                        : '<div class="sd-empty-note">Todos os 12 atalhos já estão visíveis na barra.</div>';
+
+                      drawer.innerHTML =
+                        '<div class="sd-hdr">' +
+                          '<span class="sd-hdr-title">Atalhos (' + hiddenIds.length + ' ocultos)</span>' +
+                          '<div class="sd-hdr-actions">' +
+                            '<button type="button" class="sd-mini gold" id="sd-toggle-edit">✎ Editar barra</button>' +
+                          '</div>' +
+                        '</div>' +
+                        gridHtml;
+
+                      var editBtn = drawer.querySelector('#sd-toggle-edit');
+                      if (editBtn) editBtn.onclick = function () { editMode = true; renderDrawer(true); };
+                      var actBtns = drawer.querySelectorAll('button[data-sd-act]');
+                      for (var i = 0; i < actBtns.length; i++) {
+                        actBtns[i].onclick = function () {
+                          var act = this.getAttribute('data-sd-act');
+                          closeDrawer();
+                          window.__runShellAction(act);
+                        };
+                      }
+                    } else {
+                      var pinnedRows = pinnedIds.length
+                        ? pinnedIds.map(function (id, idx) {
+                            var v = getBtnView(id, hud);
+                            return '<div class="sd-edit-row pinned">' +
+                              '<span>' + v.html + '</span>' +
+                              '<div class="sd-edit-ctrls">' +
+                                '<button type="button" class="sd-mini" data-sd-mv="' + idx + ':-1"' + (idx === 0 ? ' disabled' : '') + '>◀</button>' +
+                                '<button type="button" class="sd-mini" data-sd-mv="' + idx + ':1"' + (idx === pinnedIds.length - 1 ? ' disabled' : '') + '>▶</button>' +
+                                '<button type="button" class="sd-mini danger" data-sd-hide="' + id + '">Ocultar</button>' +
+                              '</div>' +
+                            '</div>';
+                          }).join('')
+                        : '<div class="sd-empty-note">Nenhum atalho na barra. Toque em "+ Mostrar" abaixo.</div>';
+
+                      var hiddenRows = hiddenIds.length
+                        ? hiddenIds.map(function (id) {
+                            return '<div class="sd-edit-row">' +
+                              '<span>' + (STATIC_NAMES[id] || id) + '</span>' +
+                              '<div class="sd-edit-ctrls">' +
+                                '<button type="button" class="sd-mini green" data-sd-show="' + id + '">+ Mostrar</button>' +
+                              '</div>' +
+                            '</div>';
+                          }).join('')
+                        : '<div class="sd-empty-note">Nenhum atalho oculto.</div>';
+
+                      drawer.innerHTML =
+                        '<div class="sd-hdr">' +
+                          '<span class="sd-hdr-title">Editar Barra</span>' +
+                          '<div class="sd-hdr-actions">' +
+                            '<button type="button" class="sd-mini" id="sd-reset-btn">Padrão</button>' +
+                            '<button type="button" class="sd-mini gold" id="sd-done-edit">✓ Pronto</button>' +
+                          '</div>' +
+                        '</div>' +
+                        '<div class="sd-edit-sec">Na barra (' + pinnedIds.length + ')</div>' +
+                        '<div class="sd-edit-list">' + pinnedRows + '</div>' +
+                        '<div class="sd-edit-sec">Ocultos em + (' + hiddenIds.length + ')</div>' +
+                        '<div class="sd-edit-list">' + hiddenRows + '</div>';
+
+                      drawer.querySelector('#sd-done-edit').onclick = function () { editMode = false; renderDrawer(true); };
+                      drawer.querySelector('#sd-reset-btn').onclick = function () {
+                        pinnedIds = DEFAULT_PINNED.slice();
+                        savePinned();
+                        lastRenderKey = '';
+                        window.__refreshShellDock(true);
+                        renderDrawer(true);
+                      };
+                      drawer.querySelectorAll('[data-sd-hide]').forEach(function (btn) {
+                        btn.onclick = function () {
+                          var id = this.getAttribute('data-sd-hide');
+                          pinnedIds = pinnedIds.filter(function (x) { return x !== id; });
+                          savePinned();
+                          lastRenderKey = '';
+                          window.__refreshShellDock(true);
+                          renderDrawer(true);
+                        };
+                      });
+                      drawer.querySelectorAll('[data-sd-show]').forEach(function (btn) {
+                        btn.onclick = function () {
+                          var id = this.getAttribute('data-sd-show');
+                          if (pinnedIds.indexOf(id) === -1) pinnedIds.push(id);
+                          savePinned();
+                          lastRenderKey = '';
+                          window.__refreshShellDock(true);
+                          renderDrawer(true);
+                        };
+                      });
+                      drawer.querySelectorAll('[data-sd-mv]').forEach(function (btn) {
+                        btn.onclick = function () {
+                          var parts = this.getAttribute('data-sd-mv').split(':');
+                          var idx = parseInt(parts[0], 10);
+                          var dir = parseInt(parts[1], 10);
+                          var nxt = idx + dir;
+                          if (nxt < 0 || nxt >= pinnedIds.length) return;
+                          var tmp = pinnedIds[idx];
+                          pinnedIds[idx] = pinnedIds[nxt];
+                          pinnedIds[nxt] = tmp;
+                          savePinned();
+                          lastRenderKey = '';
+                          window.__refreshShellDock(true);
+                          renderDrawer(true);
+                        };
+                      });
+                    }
+                  }
+
+                  window.__refreshShellDock = function (force) {
+                    var hud = window.__getShellHud ? window.__getShellHud() : null;
+                    if (!hud) return;
+                    var key = pinnedIds.join(',') + '|' + hud.merchTxt + '|' + hud.queueLen + '|' + (hud.slayerProg || '') + '|' + (hud.elxTypesTxt || '') + '|' + hud.maxElx + '|' + (hud.upTxt || '') + '|' + (hud.trialTxt || '') + '|' + hud.riftUnlocked + '|' + hud.riftBest + '|' + hud.totLv + '|' + hud.ownedCards;
+                    if (!force && key === lastRenderKey) return;
+                    lastRenderKey = key;
+                    renderDockBar(hud);
+                    if (drawerOpen && !editMode) renderDrawer(true);
+                  };
+
+                  window.__refreshShellDock(true);
+                })();
+
                 // iOS Safari anti-rubber-band guard (stops elastic overscroll at top/bottom edges & non-scroll areas)
                 (function () {
                   var startY = 0;
                   var scrollEl = null;
+                  var isHorizDock = false;
                   function findScrollable(node) {
                     var el = node;
                     while (el && el !== document.body && el !== document.documentElement) {
                       if (el.nodeType === 1) {
+                        if (el.id === 'shell-dock-items' && el.scrollWidth > el.clientWidth + 1) {
+                          isHorizDock = true;
+                          return el;
+                        }
                         var st = window.getComputedStyle(el);
                         var oy = st.overflowY;
                         if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
@@ -1773,6 +2289,7 @@
                     return null;
                   }
                   document.addEventListener('touchstart', function (e) {
+                    isHorizDock = false;
                     if (!e.touches || e.touches.length !== 1) { scrollEl = null; return; }
                     var t = e.target;
                     if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { scrollEl = 'input'; return; }
@@ -1780,7 +2297,7 @@
                     scrollEl = findScrollable(t);
                   }, { passive: true });
                   document.addEventListener('touchmove', function (e) {
-                    if (!e.touches || e.touches.length !== 1 || scrollEl === 'input') return;
+                    if (!e.touches || e.touches.length !== 1 || scrollEl === 'input' || isHorizDock) return;
                     if (!scrollEl) {
                       e.preventDefault();
                       return;
@@ -1831,7 +2348,7 @@
       }
 
       /* ======================================================================
-         INTEGRATED 4-LINE TOP SHELL BAR (ALL CLICKABLE + LIVE HUD)
+         SLIM 1-LINE TOP SHELL BAR + SYNC WITH IN-GAME CUSTOMIZABLE DOCK
          ====================================================================== */
       function runGameAction(act) {
         if (!isGameRunning) return;
@@ -1848,65 +2365,22 @@
         const frame = document.getElementById('game-frame');
         let hud = null;
         try {
-          if (frame?.contentWindow && typeof frame.contentWindow.__getShellHud === 'function') {
-            hud = frame.contentWindow.__getShellHud();
+          if (frame?.contentWindow) {
+            if (typeof frame.contentWindow.__getShellHud === 'function') {
+              hud = frame.contentWindow.__getShellHud();
+            }
+            if (typeof frame.contentWindow.__refreshShellDock === 'function') {
+              frame.contentWindow.__refreshShellDock(false);
+            }
           }
         } catch (e) {}
         if (!hud) return;
 
-        // Linha 1: Combat Power
         const cpBtn = document.getElementById('tb-cp-btn');
         if (cpBtn) {
           cpBtn.style.color = hud.rankColor || 'var(--gold)';
           cpBtn.textContent = hud.rankName ? `⚔ ${hud.rankName} • ${fmtNum(hud.cp)}` : `⚔ ${fmtNum(hud.cp)} CP`;
         }
-
-        // Linha 2: Merchant & Queue
-        const merchBtn = document.getElementById('tb-merchant-btn');
-        if (merchBtn) {
-          merchBtn.innerHTML = hud.merchTxt ? `Merchant <strong>${hud.merchTxt}</strong>` : `<strong>Merchant</strong>`;
-        }
-        const qBtn = document.getElementById('tb-queue-btn');
-        if (qBtn) {
-          qBtn.className = 'tb-btn ' + (hud.queueLen > 0 ? 'gold' : 'blue');
-          qBtn.innerHTML = `Queue <strong>(${hud.queueLen})</strong>`;
-        }
-
-        // Linha 3: Slayer, Elixirs & Trial/Pass/Rift
-        const slBtn = document.getElementById('tb-slayer-btn');
-        if (slBtn) {
-          slBtn.className = 'tb-btn ' + (hud.slayerProg ? 'green' : '');
-          slBtn.innerHTML = hud.slayerProg ? `Slayer <strong>${hud.slayerProg}</strong>` : `<strong>Slayer</strong>`;
-        }
-        const elxBtn = document.getElementById('tb-elixir-btn');
-        if (elxBtn) {
-          elxBtn.className = 'tb-btn ' + (hud.elxTxt ? 'purple' : '');
-          elxBtn.innerHTML = hud.elxTxt
-            ? `Elixir <strong>${hud.elxTxt}</strong>`
-            : `Elixirs <strong>${hud.elxEquipped}/${hud.maxElx}</strong>`;
-        }
-        const passBtn = document.getElementById('tb-pass-btn');
-        if (passBtn) {
-          if (hud.upTxt) {
-            passBtn.className = 'tb-btn crimson';
-            passBtn.innerHTML = `<strong>${hud.upTxt}</strong>`;
-          } else if (hud.trialTxt) {
-            passBtn.className = 'tb-btn purple';
-            passBtn.innerHTML = `Trial <strong>${hud.trialTxt}</strong>`;
-          } else if (hud.riftUnlocked) {
-            passBtn.className = 'tb-btn purple';
-            passBtn.innerHTML = `Rift <strong>F${hud.riftBest}</strong>`;
-          } else {
-            passBtn.className = 'tb-btn';
-            passBtn.innerHTML = `<strong>Rift</strong>`;
-          }
-        }
-
-        // Linha 4: Skills & Cards
-        const skBtn = document.getElementById('tb-skills-btn');
-        if (skBtn) skBtn.innerHTML = `Skills <strong>${hud.totLv}</strong>`;
-        const cdBtn = document.getElementById('tb-cards-btn');
-        if (cdBtn) cdBtn.innerHTML = `Cards <strong>${hud.ownedCards}/77</strong>`;
       }
 
       function initTopbarEvents() {
@@ -1930,26 +2404,8 @@
           pushSaveToGist({ silent: false });
         };
 
-        const actionMap = [
-          ['tb-brand-btn', 'profile'],
-          ['tb-cp-btn', 'cp'],
-          ['tb-bonuses-btn', 'bonuses'],
-          ['tb-merchant-btn', 'merchant'],
-          ['tb-queue-btn', 'queue'],
-          ['tb-stats-btn', 'stats'],
-          ['tb-slayer-btn', 'slayer'],
-          ['tb-elixir-btn', 'elixirs'],
-          ['tb-loadouts-btn', 'loadouts'],
-          ['tb-pass-btn', 'pass_or_rift'],
-          ['tb-skills-btn', 'skills'],
-          ['tb-cards-btn', 'cards'],
-          ['tb-masteries-btn', 'masteries'],
-          ['tb-wiki-btn', 'wiki']
-        ];
-        actionMap.forEach(([id, act]) => {
-          const el = document.getElementById(id);
-          if (el) el.onclick = () => runGameAction(act);
-        });
+        document.getElementById('tb-brand-btn').onclick = () => runGameAction('profile');
+        document.getElementById('tb-cp-btn').onclick = () => runGameAction('cp');
 
         setInterval(() => {
           if (isGameRunning && !document.hidden) updateShellTopbarHud();
