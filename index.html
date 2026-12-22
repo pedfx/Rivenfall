@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Rivenfall Idle RPG</title>
+  <title>Rivenfall</title>
   <meta name="theme-color" content="#090807" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,7 +19,6 @@
       --bg: #050504;
       --bg-deep: #020202;
       --panel: #0b0a09;
-      --panel-alt: #12100d;
       --panel-hi: #1b1813;
       --border: #3d3225;
       --border-gold: #9a7b3e;
@@ -50,7 +49,7 @@
       color: var(--text);
       font-family: var(--font-ui);
       font-size: 14.5px;
-      line-height: 1.38;
+      line-height: 1.35;
       min-height: 100dvh;
       overflow-x: hidden;
       overscroll-behavior: none;
@@ -63,7 +62,6 @@
       overscroll-behavior: none;
     }
 
-    /* Fullscreen Game Host — Fixes iOS black-translucent standalone bottom gap */
     html.ios-standalone,
     html.ios-standalone body {
       height: 100vh;
@@ -102,24 +100,18 @@
       }
     }
 
-    #game-host.active {
-      display: flex;
-    }
+    #game-host.active { display: flex; }
 
-    /* Slim 1-Line Medieval Top Bar (Alegreya + MedievalSharp, in-theme) */
     #shell-topbar {
       flex: 0 0 auto;
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
-      padding: 6px 9px 6px;
+      padding: 6px 9px;
       background: #090807;
       border-left: 2px solid #2b2319;
       border-right: 2px solid #2b2319;
       border-bottom: 2px solid #4f4030;
-      display: flex;
-      flex-direction: column;
-      gap: 0;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -161,8 +153,8 @@
       white-space: nowrap;
     }
 
-    .tb-rank-btn {
-      display: inline-flex;
+    .tb-status-btn {
+      display: none;
       align-items: center;
       justify-content: center;
       gap: 4px;
@@ -184,10 +176,13 @@
       cursor: pointer;
     }
 
+    .tb-status-btn.visible { display: inline-flex; }
+
     .tb-actions {
       display: flex;
       align-items: center;
       gap: 4px;
+      margin-left: auto;
       flex-shrink: 0;
     }
 
@@ -239,62 +234,6 @@
     .tb-dot.busy { background: var(--gold-hi); }
     .tb-dot.err { background: var(--red); }
 
-    .tb-btn-row {
-      display: flex;
-      align-items: stretch;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .tb-btn {
-      flex: 1 1 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-width: 0;
-      padding: 3px 6px;
-      border-radius: 8px 3px 7px 4px / 3px 7px 4px 8px;
-      border: 1.5px solid #3d3225;
-      background: #060605;
-      font-family: var(--font-ui);
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      transition: border-color 0.12s, background 0.12s;
-    }
-
-    .tb-btn:active {
-      background: #181612;
-      border-color: var(--gold);
-    }
-
-    .tb-btn strong {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .tb-btn.gold { border-color: rgba(154, 123, 62, 0.72); color: var(--gold); }
-    .tb-btn.gold strong { color: #e5be63; }
-
-    .tb-btn.green { border-color: rgba(99, 158, 103, 0.62); color: var(--green); }
-    .tb-btn.green strong { color: #7ec482; }
-
-    .tb-btn.purple { border-color: rgba(168, 130, 196, 0.62); color: var(--purple); }
-    .tb-btn.purple strong { color: #c4a0e0; }
-
-    .tb-btn.blue { border-color: rgba(110, 158, 194, 0.62); color: var(--accent); }
-    .tb-btn.blue strong { color: #8ec0e6; }
-
-    .tb-btn.crimson { border-color: rgba(224, 72, 62, 0.72); color: #ff8a80; background: rgba(224, 72, 62, 0.08); }
-    .tb-btn.crimson strong { color: #ff9e96; }
-
     #game-frame {
       flex: 1 1 auto;
       min-height: 0;
@@ -304,7 +243,7 @@
       background: #050504;
     }
 
-    /* Shell Overlay / Launcher UI */
+    /* Overlay */
     #shell-overlay {
       position: relative;
       z-index: 50;
@@ -326,16 +265,14 @@
       background: rgba(5, 5, 4, 0.96);
     }
 
-    #shell-overlay.hidden {
-      display: none;
-    }
+    #shell-overlay.hidden { display: none; }
 
     .shell-wrap {
       max-width: 500px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .shell-header {
@@ -343,7 +280,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       background: var(--panel);
       border: 2px solid var(--border-gold);
       border-radius: 10px;
@@ -352,13 +289,13 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
     .brand img {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 6px;
       image-rendering: pixelated;
       flex-shrink: 0;
@@ -367,7 +304,7 @@
     .brand h1 {
       margin: 0;
       font-family: var(--font-title);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 400;
       color: var(--gold-hi);
       line-height: 1.1;
@@ -383,32 +320,20 @@
       background: var(--panel);
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 11px 12px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .card.gold-border {
-      border-color: var(--border-gold);
-    }
+    .card.gold-border { border-color: var(--border-gold); }
 
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .row-between {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .row { display: flex; align-items: center; gap: 7px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     .sec-title {
       font-family: var(--font-title);
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--gold);
       letter-spacing: 0.3px;
     }
@@ -434,17 +359,8 @@
     .badge.err { border-color: var(--red); color: var(--red); background: rgba(224, 122, 110, 0.12); }
     .badge.purple { border-color: var(--purple); color: var(--purple); background: rgba(168, 130, 196, 0.12); }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 
     #shell-overlay button {
       font-family: var(--font-ui);
@@ -456,17 +372,13 @@
       border-radius: 8px;
       padding: 8px 10px;
       cursor: pointer;
-      transition: filter 0.12s, border-color 0.12s;
+      transition: filter 0.12s;
     }
 
     #shell-overlay button:hover:not(:disabled) { filter: brightness(1.12); }
     #shell-overlay button:active:not(:disabled) { filter: brightness(0.92); }
     #shell-overlay button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    #shell-overlay button.sm {
-      font-size: 12.5px;
-      padding: 5px 8px;
-    }
+    #shell-overlay button.sm { font-size: 12.5px; padding: 5px 8px; }
 
     #shell-overlay button.gold {
       background: linear-gradient(180deg, #b88a35 0%, #87601c 100%);
@@ -474,69 +386,38 @@
       color: #120d05;
       font-family: var(--font-num);
       font-weight: 700;
-      letter-spacing: 0.3px;
     }
 
-    #shell-overlay button.primary {
-      background: #223b57;
-      border-color: var(--accent);
-      color: #f3ede0;
-    }
-
-    #shell-overlay button.success {
-      background: #23472b;
-      border-color: var(--green);
-      color: #eef5e8;
-    }
-
-    #shell-overlay button.danger {
-      background: #611d1d;
-      border-color: var(--red);
-      color: #f8ede3;
-    }
-
-    .hint {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
+    #shell-overlay button.primary { background: #223b57; border-color: var(--accent); color: #f3ede0; }
+    #shell-overlay button.success { background: #23472b; border-color: var(--green); color: #eef5e8; }
+    #shell-overlay button.danger { background: #611d1d; border-color: var(--red); color: #f8ede3; }
 
     .dropzone {
       border: 2px dashed var(--border-gold);
       border-radius: 9px;
-      padding: 12px 10px;
+      padding: 11px 10px;
       text-align: center;
       background: rgba(201, 162, 75, 0.05);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       transition: background 0.15s, border-color 0.15s;
     }
 
-    .dropzone.dragover {
-      background: rgba(201, 162, 75, 0.16);
-      border-color: var(--gold-hi);
-    }
+    .dropzone.dragover { background: rgba(201, 162, 75, 0.16); border-color: var(--gold-hi); }
+    .dropzone strong { color: var(--gold-hi); font-size: 14px; }
+    .dropzone span { font-size: 12px; color: var(--muted); }
 
-    .dropzone strong {
-      color: var(--gold-hi);
-      font-size: 14.5px;
-    }
-
-    .file-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5px;
-    }
+    .file-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 
     .file-pill {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      padding: 5px 7px;
+      padding: 4px 7px;
       background: var(--bg-deep);
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -545,42 +426,17 @@
       min-width: 0;
     }
 
-    .file-pill.present {
-      border-color: rgba(99, 158, 103, 0.55);
-      background: rgba(99, 158, 103, 0.08);
-    }
-
-    .file-pill.missing {
-      border-color: rgba(224, 122, 110, 0.4);
-      opacity: 0.78;
-    }
-
-    .file-pill .fname {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-
-    .file-pill .fmeta {
-      flex-shrink: 0;
-      font-size: 10px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
+    .file-pill.present { border-color: rgba(99, 158, 103, 0.55); background: rgba(99, 158, 103, 0.08); }
+    .file-pill.missing { border-color: rgba(224, 122, 110, 0.4); opacity: 0.8; }
+    .file-pill .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .file-pill .fmeta { flex-shrink: 0; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .file-pill.present .fmeta { color: var(--green-hi); }
     .file-pill.missing .fmeta { color: var(--red); }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
+    .field { display: flex; flex-direction: column; gap: 3px; }
     .field label {
       font-family: var(--font-num);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
@@ -599,18 +455,16 @@
       outline: none;
     }
 
-    input:focus, textarea:focus {
-      border-color: var(--gold);
-    }
+    input:focus, textarea:focus { border-color: var(--gold); }
 
     .save-box {
       background: var(--bg-deep);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 9px;
+      padding: 7px 9px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }
 
@@ -639,13 +493,16 @@
       font-family: var(--font-num);
       font-size: 10.5px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 6px 8px;
       background: var(--bg-deep);
       border: 1px solid var(--border);
@@ -676,20 +533,18 @@
       user-select: none;
     }
 
-    details[open] summary {
-      margin-bottom: 8px;
-    }
+    details[open] summary { margin-bottom: 7px; }
 
     #shell-log {
       background: var(--bg-deep);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 9px;
+      border-radius: 6px;
+      padding: 6px 8px;
       font-family: var(--font-num);
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.38;
       color: var(--muted);
-      max-height: 115px;
+      max-height: 110px;
       overflow-y: auto;
     }
 
@@ -715,7 +570,7 @@
     }
 
     #boot-splash.open { display: flex; }
-    #boot-splash img { width: 56px; height: 56px; image-rendering: pixelated; }
+    #boot-splash img { width: 54px; height: 54px; image-rendering: pixelated; }
     #boot-splash strong { font-family: var(--font-title); font-size: 20px; color: var(--gold-hi); font-weight: 400; }
     #boot-splash span { font-family: var(--font-num); font-size: 12px; color: var(--muted); }
 
@@ -725,54 +580,50 @@
   </style>
 </head>
 <body>
-  <!-- Fullscreen Game Host with Slim 1-Line Top Bar + In-Game Customizable Bottom Dock -->
   <div id="game-host">
     <div id="shell-topbar">
       <div class="tb-row">
-        <button type="button" class="tb-brand-btn" id="tb-brand-btn" title="Abrir Perfil">
+        <button type="button" class="tb-brand-btn" id="tb-brand-btn">
           <img src="./icon.svg" alt="Rivenfall" />
           <span class="tb-title">Rivenfall</span>
         </button>
-        <button type="button" class="tb-rank-btn" id="tb-cp-btn" title="Combat Power &amp; Ranks">⚔ —</button>
+        <button type="button" class="tb-status-btn" id="tb-status-btn"></button>
         <div class="tb-actions">
-          <button type="button" class="tb-cloud-btn" id="tb-cloud-btn" title="Abrir Casca / Arquivos / Cloud Save">
+          <button type="button" class="tb-cloud-btn" id="tb-cloud-btn" title="Arquivos &amp; Cloud Save">
             <span class="tb-dot" id="tb-cloud-dot"></span>
             <span>☁</span>
-            <span id="tb-cloud-lbl">Shell</span>
+            <span id="tb-cloud-lbl">Local</span>
           </button>
-          <button type="button" class="tb-sync-btn" id="tb-sync-btn" title="Sincronizar save agora">↻</button>
+          <button type="button" class="tb-sync-btn" id="tb-sync-btn" title="Sincronizar agora">↻</button>
         </div>
       </div>
     </div>
-    <iframe id="game-frame" title="Rivenfall Idle RPG"></iframe>
+    <iframe id="game-frame" title="Rivenfall"></iframe>
   </div>
 
-  <!-- Quick Boot Splash (during auto-sync + launch) -->
   <div id="boot-splash">
     <img src="./icon.svg" alt="Rivenfall" />
-    <strong>Rivenfall Idle RPG</strong>
-    <span id="boot-splash-msg">Carregando arquivos locais...</span>
+    <strong>Rivenfall</strong>
+    <span id="boot-splash-msg">Carregando...</span>
   </div>
 
-  <!-- Shell Launcher & Settings Overlay -->
   <div id="shell-overlay">
     <div class="shell-wrap">
       <div class="shell-header">
         <div class="brand">
           <img src="./icon.svg" alt="Rivenfall" />
           <div>
-            <h1>Rivenfall Shell</h1>
-            <div class="sub">Arquivos 100% locais • Save online via Gist privado</div>
+            <h1>Rivenfall</h1>
+            <div class="sub">Local • Gist</div>
           </div>
         </div>
-        <span class="badge" id="hdr-files-badge">0/13</span>
+        <span class="badge" id="hdr-files-badge">0/1</span>
       </div>
 
-      <!-- Primary Launch Controls -->
       <div class="card gold-border">
         <div class="grid-2" id="launch-btn-row">
-          <button type="button" class="gold" id="btn-launch" disabled>▶ Jogar Agora</button>
-          <button type="button" class="primary" id="btn-return" style="display:none;">↩ Voltar ao Jogo</button>
+          <button type="button" class="gold" id="btn-launch" disabled>▶ Jogar</button>
+          <button type="button" class="primary" id="btn-return" style="display:none;">↩ Voltar</button>
         </div>
         <div class="grid-2">
           <label class="toggle-row">
@@ -780,112 +631,101 @@
             <input type="checkbox" id="chk-auto-launch" />
           </label>
           <label class="toggle-row">
-            <span>Auto-Sync Gist</span>
+            <span>Auto-Sync</span>
             <input type="checkbox" id="chk-auto-sync" />
           </label>
         </div>
       </div>
 
-      <!-- Card 1: Local Game Files (IndexedDB) -->
       <div class="card">
         <div class="row-between">
-          <span class="sec-title">1. Arquivos do Jogo (Só neste aparelho)</span>
+          <span class="sec-title">Arquivos locais</span>
           <span class="badge purple" id="storage-size-badge">0 KB</span>
-        </div>
-        <div class="hint">
-          Envie os arquivos do jogo para o <strong>IndexedDB</strong> local. Nada do código vai para o GitHub.
-          Para atualizar depois, basta subir só o arquivo alterado — nomes como <code>style_9.css</code> ou <code>ui_core_7.js</code> são renomeados automaticamente.
         </div>
 
         <input type="file" id="file-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.png,.jpg,.webp" style="display:none;" />
         <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none;" />
 
         <div class="dropzone" id="dropzone">
-          <strong>+ Selecionar / Atualizar Arquivos</strong>
-          <span class="hint">Toque para escolher 1 ou todos os 13 arquivos (ou arraste aqui)</span>
+          <strong>+ Enviar / atualizar arquivos</strong>
+          <span>Salvos só neste aparelho</span>
         </div>
 
         <div class="grid-2">
-          <button type="button" class="sm" id="btn-pick-folder">📁 Escolher Pasta (PC)</button>
-          <button type="button" class="sm danger" id="btn-clear-files">🗑 Limpar Arquivos</button>
+          <button type="button" class="sm" id="btn-pick-folder">📁 Pasta (PC)</button>
+          <button type="button" class="sm danger" id="btn-clear-files">🗑 Limpar</button>
         </div>
 
         <div class="file-grid" id="file-checklist"></div>
       </div>
 
-      <!-- Card 2: Cloud Save via Private GitHub Gist -->
       <div class="card">
         <div class="row-between">
-          <span class="sec-title">2. Save Online (Gist Privado)</span>
-          <span class="badge" id="cloud-status-badge">Não configurado</span>
-        </div>
-        <div class="hint">
-          O Gist ID e o Token ficam salvos <strong>apenas neste aparelho</strong> (<code>localStorage</code>) e sincronizam a chave <code>rivenfall_idle_v10</code>.
+          <span class="sec-title">Cloud Save (Gist)</span>
+          <span class="badge" id="cloud-status-badge">Off</span>
         </div>
 
         <div class="field">
-          <label for="inp-gist-id">Gist ID ou URL completa do Gist</label>
-          <input type="text" id="inp-gist-id" placeholder="Ex.: a1b2c3d4e5... ou https://gist.github.com/..." autocomplete="off" />
+          <label for="inp-gist-id">Gist ID ou URL</label>
+          <input type="text" id="inp-gist-id" placeholder="ID ou link do Gist secreto" autocomplete="off" />
         </div>
 
         <div class="field">
-          <label for="inp-token">GitHub Token (escopo: gist)</label>
+          <label for="inp-token">Token (gist)</label>
           <div class="row" style="gap:5px;">
-            <input type="password" id="inp-token" placeholder="ghp_... ou github_pat_..." autocomplete="off" style="flex:1;" />
+            <input type="password" id="inp-token" placeholder="ghp_..." autocomplete="off" style="flex:1;" />
             <button type="button" class="sm" id="btn-toggle-token" style="flex-shrink:0;">Ver</button>
           </div>
         </div>
 
         <div class="field">
-          <label for="inp-filename">Nome do arquivo no Gist</label>
+          <label for="inp-filename">Arquivo</label>
           <input type="text" id="inp-filename" value="rivenfall_save.json" autocomplete="off" />
         </div>
 
         <div class="grid-2">
-          <button type="button" class="sm primary" id="btn-save-cloud-cfg">💾 Salvar &amp; Testar</button>
-          <button type="button" class="sm" id="btn-check-cloud">🔄 Verificar Nuvem</button>
+          <button type="button" class="sm primary" id="btn-save-cloud-cfg">Salvar &amp; Testar</button>
+          <button type="button" class="sm" id="btn-check-cloud">Verificar</button>
         </div>
 
-        <!-- Local vs Cloud Save Comparison -->
         <div class="grid-2">
           <div class="save-box">
             <div class="sb-title"><span>📱 Local</span><span id="local-save-tag">—</span></div>
-            <div class="sb-line" id="local-save-main">Sem save local</div>
+            <div class="sb-line" id="local-save-main">Vazio</div>
             <div class="sb-muted" id="local-save-sub">—</div>
           </div>
           <div class="save-box">
             <div class="sb-title"><span>☁ Nuvem</span><span id="cloud-save-tag">—</span></div>
-            <div class="sb-line" id="cloud-save-main">Não verificado</div>
+            <div class="sb-line" id="cloud-save-main">—</div>
             <div class="sb-muted" id="cloud-save-sub">—</div>
           </div>
         </div>
 
         <div class="grid-2">
-          <button type="button" class="sm success" id="btn-push-cloud">☁ Enviar (Local → Nuvem)</button>
-          <button type="button" class="sm gold" id="btn-pull-cloud">⬇ Baixar (Nuvem → Local)</button>
+          <button type="button" class="sm success" id="btn-push-cloud">↑ Enviar</button>
+          <button type="button" class="sm gold" id="btn-pull-cloud">↓ Baixar</button>
         </div>
 
         <details>
-          <summary>Backup Manual JSON (Migrar Save Antigo)</summary>
+          <summary>Backup JSON</summary>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <textarea id="manual-save-json" rows="3" placeholder="Cole aqui o JSON copiado do seu jogo antigo..."></textarea>
+            <textarea id="manual-save-json" rows="3" placeholder="Cole o JSON do save aqui..."></textarea>
             <div class="grid-3">
-              <button type="button" class="sm" id="btn-copy-local">Copiar Local</button>
-              <button type="button" class="sm primary" id="btn-import-local">Importar JSON</button>
-              <button type="button" class="sm" id="btn-download-local">Baixar .json</button>
+              <button type="button" class="sm" id="btn-copy-local">Copiar</button>
+              <button type="button" class="sm primary" id="btn-import-local">Importar</button>
+              <button type="button" class="sm" id="btn-download-local">Baixar</button>
             </div>
           </div>
         </details>
       </div>
 
-      <!-- Compact Activity Log -->
-      <div class="card">
-        <div class="row-between">
-          <span class="sec-title">Registro</span>
-          <button type="button" class="sm" id="btn-clear-log">Limpar</button>
+      <details>
+        <summary>Registro</summary>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div id="shell-log"></div>
+          <button type="button" class="sm" id="btn-clear-log">Limpar log</button>
         </div>
-        <div id="shell-log"></div>
-      </div>
+      </details>
     </div>
   </div>
 
@@ -893,42 +733,19 @@
     (function () {
       'use strict';
 
-      /* ======================================================================
-         CONSTANTS & STATE
-         ====================================================================== */
       const SAVE_KEY = 'rivenfall_idle_v10';
       const CFG_KEY = 'rivenfall_shell_cloud_cfg_v1';
       const DB_NAME = 'rivenfall_local_files_v1';
       const STORE_NAME = 'files';
 
-      const DEFAULT_REQUIRED_FILES = [
-        'index.html',
-        'style.css',
-        'cards_db.js',
-        'items_chests_db.js',
-        'world_monsters_db.js',
-        'endgame_pouch.js',
-        'endgame_rift_ach.js',
-        'engine.js',
-        'sprites_db.js',
-        'ui_core.js',
-        'ui_world_bank.js',
-        'ui_endgame.js',
-        'ui_modals_boot.js'
-      ];
-
       let db = null;
-      let storedFiles = Object.create(null); // filename -> { name, content, size, updatedAt }
-      let requiredFiles = [...DEFAULT_REQUIRED_FILES];
+      let storedFiles = Object.create(null);
+      let requiredFiles = ['index.html'];
       let isGameRunning = false;
       let cloudSyncBusy = false;
       let lastPushedSaveStr = '';
-      let lastCloudMeta = null; // { raw, summary, updatedAt }
-      let autoSyncTimer = null;
+      let lastCloudMeta = null;
 
-      /* ======================================================================
-         CONFIG HELPERS (Stored ONLY locally in localStorage)
-         ====================================================================== */
       function loadCfg() {
         try {
           const parsed = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
@@ -948,9 +765,7 @@
       let cfg = loadCfg();
 
       function saveCfg() {
-        try {
-          localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-        } catch (e) {}
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
       }
 
       function normalizeGistId(input) {
@@ -958,17 +773,13 @@
         if (!s) return '';
         const urlMatch = s.match(/gist\.github\.com\/(?:[^/]+\/)?([a-f0-9]{10,})/i);
         if (urlMatch) return urlMatch[1];
-        const rawHex = s.replace(/[^a-f0-9]/gi, '');
-        return rawHex || s;
+        return s.replace(/[^a-f0-9]/gi, '') || s;
       }
 
       function hasCloudCfg() {
         return !!(cfg.gistId && cfg.token);
       }
 
-      /* ======================================================================
-         LOGGING & UI STATUS HELPERS
-         ====================================================================== */
       function logMsg(text, color = '') {
         const box = document.getElementById('shell-log');
         if (!box) return;
@@ -978,7 +789,7 @@
         if (color) div.style.color = color;
         div.textContent = `[${ts}] ${text}`;
         box.prepend(div);
-        while (box.children.length > 40) box.removeChild(box.lastChild);
+        while (box.children.length > 35) box.removeChild(box.lastChild);
       }
 
       function setCloudVisual(state, label) {
@@ -1006,31 +817,19 @@
         return `${Math.max(1, Math.round(n / 1024))} KB`;
       }
 
-      function fmtNum(n) {
-        const v = Number(n) || 0;
-        if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
-        if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
-        if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
-        return String(Math.floor(v));
-      }
-
       function fmtDateShort(ms) {
         if (!ms) return '—';
         try {
           const d = new Date(ms);
-          const dd = String(d.getDate()).padStart(2, '0');
-          const mm = String(d.getMonth() + 1).padStart(2, '0');
-          const hh = String(d.getHours()).padStart(2, '0');
-          const mi = String(d.getMinutes()).padStart(2, '0');
-          const ss = String(d.getSeconds()).padStart(2, '0');
-          return `${dd}/${mm} ${hh}:${mi}:${ss}`;
+          const pad = (x) => String(x).padStart(2, '0');
+          return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         } catch (e) {
           return '—';
         }
       }
 
       /* ======================================================================
-         INDEXEDDB STORAGE FOR LOCAL GAME FILES
+         INDEXEDDB (LOCAL FILES)
          ====================================================================== */
       function openDb() {
         return new Promise((resolve, reject) => {
@@ -1078,8 +877,7 @@
         if (!href) return false;
         const h = href.trim();
         if (!h || h.startsWith('#')) return false;
-        if (/^(https?:|\/\/|data:|blob:|mailto:)/i.test(h)) return false;
-        return true;
+        return !/^(https?:|\/\/|data:|blob:|mailto:)/i.test(h);
       }
 
       function cleanRelName(href) {
@@ -1089,7 +887,7 @@
       function refreshRequiredFilesFromHtml() {
         const htmlRec = storedFiles['index.html'];
         if (!htmlRec || !htmlRec.content) {
-          requiredFiles = [...DEFAULT_REQUIRED_FILES];
+          requiredFiles = ['index.html'];
           return;
         }
         try {
@@ -1110,16 +908,18 @@
               if (name && !seen.has(name)) { seen.add(name); detected.push(name); }
             }
           });
-          requiredFiles = detected.length > 1 ? detected : [...DEFAULT_REQUIRED_FILES];
+          requiredFiles = detected;
         } catch (e) {
-          requiredFiles = [...DEFAULT_REQUIRED_FILES];
+          requiredFiles = ['index.html'];
         }
       }
 
       function normalizeUploadedFilename(rawName) {
         const base = String(rawName || '').split(/[\\/]/).pop().trim();
         if (!base) return '';
-        const knownSet = new Set([...DEFAULT_REQUIRED_FILES, ...requiredFiles]);
+        if (/^index(?:[_\- ]v?\d+|\s*\(\d+\))?\.html?$/i.test(base)) return 'index.html';
+
+        const knownSet = new Set([...requiredFiles, ...Object.keys(storedFiles)]);
         if (knownSet.has(base)) return base;
 
         const m = base.match(/^(.+?)(?:[_\- ]v?\d+|\s*\(\d+\))(\.[a-z0-9]+)$/i);
@@ -1137,46 +937,40 @@
       async function handleUploadedFiles(fileList) {
         const files = Array.from(fileList || []);
         if (!files.length) return;
+
+        // Process index*.html first so requiredFiles is populated before normalizing sibling files
+        files.sort((a, b) => {
+          const ai = /^index(?:[_\- ]v?\d+|\s*\(\d+\))?\.html?$/i.test(a.name) ? 0 : 1;
+          const bi = /^index(?:[_\- ]v?\d+|\s*\(\d+\))?\.html?$/i.test(b.name) ? 0 : 1;
+          return ai - bi;
+        });
+
         const toStore = [];
-        const ignored = [];
         const renamed = [];
 
         for (const f of files) {
           const rawName = f.name;
-          if (rawName.startsWith('.') || /\.(md|txt|DS_Store)$/i.test(rawName)) {
-            ignored.push(rawName);
-            continue;
-          }
+          if (rawName.startsWith('.') || /\.(md|txt|DS_Store)$/i.test(rawName)) continue;
           const canonical = normalizeUploadedFilename(rawName);
           if (!canonical) continue;
           const text = await f.text();
-          // Guard against accidentally uploading the PWA shell index.html into IndexedDB
-          if (canonical === 'index.html' && text.includes('rivenfall_shell_cloud_cfg_v1')) {
-            logMsg('Ignorado: este index.html é a própria Casca PWA, não o index.html do jogo.', '#e07a6e');
+          if (canonical === 'index.html' && text.includes(CFG_KEY)) {
+            logMsg('Ignorado: index.html da própria casca.', '#e07a6e');
             continue;
           }
           if (canonical !== rawName) renamed.push(`${rawName} → ${canonical}`);
-          const rec = {
-            name: canonical,
-            content: text,
-            size: f.size || text.length,
-            updatedAt: Date.now()
-          };
+          const rec = { name: canonical, content: text, size: f.size || text.length, updatedAt: Date.now() };
           storedFiles[canonical] = rec;
           toStore.push(rec);
+          if (canonical === 'index.html') refreshRequiredFilesFromHtml();
         }
 
         if (toStore.length) {
           await idbPutMany(toStore);
           refreshRequiredFilesFromHtml();
           renderFilesUI();
-          logMsg(`Salvos localmente: ${toStore.length} arquivo(s).`, '#4ade80');
-          if (renamed.length) logMsg(`Renomeados: ${renamed.join(', ')}`, '#c9a24b');
-          if (isGameRunning) {
-            logMsg('Toque em "Recarregar Jogo" para aplicar as alterações.', '#6e9ec2');
-          }
-        } else if (ignored.length) {
-          logMsg(`Nenhum arquivo de código importado (ignorados: ${ignored.join(', ')}).`, '#a99a82');
+          logMsg(`Salvos: ${toStore.length} arquivo(s).`, '#4ade80');
+          if (renamed.length) logMsg(`Normalizados: ${renamed.join(', ')}`, '#c9a24b');
         }
       }
 
@@ -1188,22 +982,21 @@
 
         const hdrBadge = document.getElementById('hdr-files-badge');
         hdrBadge.textContent = `${presentCount}/${requiredFiles.length}`;
-        hdrBadge.className = 'badge ' + (missing.length === 0 ? 'ok' : 'warn');
-
+        hdrBadge.className = 'badge ' + (missing.length === 0 && storedFiles['index.html'] ? 'ok' : 'warn');
         document.getElementById('storage-size-badge').textContent = fmtBytes(totalBytes);
 
         const launchBtn = document.getElementById('btn-launch');
         const returnBtn = document.getElementById('btn-return');
         const btnRow = document.getElementById('launch-btn-row');
-        launchBtn.disabled = missing.length > 0;
+        const ready = missing.length === 0 && !!storedFiles['index.html'];
+        launchBtn.disabled = !ready;
+
         if (isGameRunning) {
-          launchBtn.textContent = '↻ Recarregar Jogo';
+          launchBtn.textContent = '↻ Recarregar';
           returnBtn.style.display = 'block';
           btnRow.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
         } else {
-          launchBtn.textContent = missing.length === 0
-            ? '▶ Jogar Agora'
-            : `Faltam ${missing.length} arquivo(s)`;
+          launchBtn.textContent = ready ? '▶ Jogar' : `Faltam ${missing.length}`;
           returnBtn.style.display = 'none';
           btnRow.style.gridTemplateColumns = '1fr';
         }
@@ -1219,42 +1012,37 @@
           const rec = storedFiles[name];
           const el = document.createElement('div');
           el.className = 'file-pill ' + (rec ? 'present' : 'missing');
-          el.innerHTML = `
-            <span class="fname" title="${name}">${name}</span>
-            <span class="fmeta">${rec ? `✓ ${fmtBytes(rec.size)}` : 'Faltando'}</span>
-          `;
+          el.innerHTML = `<span class="fname" title="${name}">${name}</span><span class="fmeta">${rec ? `✓ ${fmtBytes(rec.size)}` : 'Faltando'}</span>`;
           grid.appendChild(el);
         });
       }
 
       /* ======================================================================
-         SAVE PARSING & SUMMARY
+         GENERIC SAVE SUMMARY & CLOUD SYNC (PRIVATE GIST)
          ====================================================================== */
-      function parseAndSummarizeSave(rawStr) {
+      function summarizeSave(rawStr) {
         if (!rawStr || typeof rawStr !== 'string') return null;
         try {
           const parsed = JSON.parse(rawStr);
-          if (!parsed || !parsed.data || !parsed.data.skills || !parsed.data.characters) return null;
-          const d = parsed.data;
-          const charKey = Object.keys(d.characters)[0];
-          const ch = charKey ? d.characters[charKey] : null;
-          const charName = ch?.name || 'Hero';
-          const coins = ch?.inventory?.coins || 0;
-          const kills = d.records?.totalKills || 0;
-          const ownedCards = Object.values(d.cards?.owned || {}).filter((v) => v > 0).length;
-          const totalXp = Object.values(d.skills || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-          const lastSavedAt = Number(d.lastSavedAt || d.lastTickAt || 0);
-          const isFresh = kills === 0 && coins <= 50 && ownedCards === 0 && totalXp < 6500;
+          if (!parsed || typeof parsed !== 'object' || !parsed.data || typeof parsed.data !== 'object') return null;
+
+          // Ask local game for rich summary if running
+          const frame = document.getElementById('game-frame');
+          try {
+            if (isGameRunning && frame?.contentWindow && typeof frame.contentWindow.__summarizeSave === 'function') {
+              const rich = frame.contentWindow.__summarizeSave(rawStr);
+              if (rich) return { ...rich, raw: rawStr, size: rawStr.length };
+            }
+          } catch (e) {}
+
+          const ts = Number(parsed.data.lastSavedAt || parsed.data.lastTickAt || parsed.updatedAt || 0);
           return {
-            parsed,
             raw: rawStr,
-            charName,
-            coins,
-            kills,
-            ownedCards,
-            totalXp,
-            lastSavedAt,
-            isFresh
+            ts,
+            size: rawStr.length,
+            isFresh: false,
+            title: `Save (${fmtBytes(rawStr.length)})`,
+            sub: ts ? `Atualizado ${fmtDateShort(ts)}` : 'JSON válido'
           };
         } catch (e) {
           return null;
@@ -1265,7 +1053,7 @@
         if (!isGameRunning) return;
         const frame = document.getElementById('game-frame');
         try {
-          if (frame && frame.contentWindow && typeof frame.contentWindow.persistSave === 'function') {
+          if (frame?.contentWindow && typeof frame.contentWindow.persistSave === 'function') {
             frame.contentWindow.persistSave();
           }
         } catch (e) {}
@@ -1273,45 +1061,42 @@
 
       function renderSaveBoxes() {
         const localRaw = localStorage.getItem(SAVE_KEY) || '';
-        const ls = parseAndSummarizeSave(localRaw);
+        const ls = summarizeSave(localRaw);
 
         const lTag = document.getElementById('local-save-tag');
         const lMain = document.getElementById('local-save-main');
         const lSub = document.getElementById('local-save-sub');
         if (ls) {
-          lTag.textContent = fmtDateShort(ls.lastSavedAt);
-          lMain.textContent = `${ls.charName} • ${fmtNum(ls.coins)}g`;
-          lSub.textContent = `${fmtNum(ls.kills)} kills • ${ls.ownedCards}/77 cards • ${fmtBytes(localRaw.length)}`;
+          lTag.textContent = fmtDateShort(ls.ts);
+          lMain.textContent = ls.title;
+          lSub.textContent = `${ls.sub} • ${fmtBytes(ls.size)}`;
         } else {
           lTag.textContent = 'Vazio';
           lMain.textContent = 'Sem save local';
-          lSub.textContent = 'Importe ou baixe da nuvem';
+          lSub.textContent = '—';
         }
 
         const cTag = document.getElementById('cloud-save-tag');
         const cMain = document.getElementById('cloud-save-main');
         const cSub = document.getElementById('cloud-save-sub');
-        if (lastCloudMeta && lastCloudMeta.summary) {
-          const cs = lastCloudMeta.summary;
-          cTag.textContent = fmtDateShort(cs.lastSavedAt || lastCloudMeta.updatedAt);
-          cMain.textContent = `${cs.charName} • ${fmtNum(cs.coins)}g`;
-          cSub.textContent = `${fmtNum(cs.kills)} kills • ${cs.ownedCards}/77 cards • ${fmtBytes(lastCloudMeta.raw.length)}`;
+        const cs = lastCloudMeta && lastCloudMeta.raw ? summarizeSave(lastCloudMeta.raw) : null;
+        if (cs) {
+          cTag.textContent = fmtDateShort(cs.ts || lastCloudMeta.updatedAt);
+          cMain.textContent = cs.title;
+          cSub.textContent = `${cs.sub} • ${fmtBytes(cs.size)}`;
         } else if (lastCloudMeta && lastCloudMeta.empty) {
           cTag.textContent = 'Vazio';
-          cMain.textContent = 'Gist ainda sem save';
+          cMain.textContent = 'Gist vazio';
           cSub.textContent = 'Envie seu save local';
         } else {
-          cTag.textContent = hasCloudCfg() ? 'Pendente' : '—';
+          cTag.textContent = hasCloudCfg() ? '—' : 'Off';
           cMain.textContent = hasCloudCfg() ? 'Toque em Verificar' : 'Não configurado';
-          cSub.textContent = hasCloudCfg() ? `Gist: ${cfg.gistId.slice(0, 8)}...` : 'Preencha Gist ID e Token';
+          cSub.textContent = hasCloudCfg() ? cfg.gistId.slice(0, 10) + '…' : '—';
         }
       }
 
-      /* ======================================================================
-         GITHUB GIST PRIVATE CLOUD SYNC API
-         ====================================================================== */
       async function fetchCloudGist(timeoutMs = 8000) {
-        if (!hasCloudCfg()) throw new Error('Gist ID ou Token não configurado.');
+        if (!hasCloudCfg()) throw new Error('Configure Gist ID e Token.');
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
@@ -1325,9 +1110,9 @@
             }
           });
           if (!res.ok) {
-            if (res.status === 401) throw new Error('Token inválido ou expirado (401).');
-            if (res.status === 404) throw new Error('Gist não encontrado (404). Verifique o Gist ID.');
-            throw new Error(`Erro GitHub API (${res.status}).`);
+            if (res.status === 401) throw new Error('Token inválido (401).');
+            if (res.status === 404) throw new Error('Gist não encontrado (404).');
+            throw new Error(`Erro API (${res.status}).`);
           }
           const data = await res.json();
           const filesObj = data.files || {};
@@ -1341,7 +1126,7 @@
             const rawRes = await fetch(fEntry.raw_url, { cache: 'no-store', signal: ctrl.signal });
             if (rawRes.ok) content = await rawRes.text();
           }
-          const summary = parseAndSummarizeSave(content);
+          const summary = summarizeSave(content);
           lastCloudMeta = {
             empty: !summary,
             raw: content,
@@ -1356,47 +1141,39 @@
 
       async function pushSaveToGist(opts = {}) {
         if (!hasCloudCfg()) {
-          if (!opts.silent) logMsg('Configure Gist ID e Token primeiro.', '#e07a6e');
+          if (!opts.silent) logMsg('Configure Gist ID e Token.', '#e07a6e');
           return false;
         }
         if (cloudSyncBusy && !opts.keepalive) return false;
         flushRunningGameSave();
 
         const localRaw = localStorage.getItem(SAVE_KEY) || '';
-        const localSum = parseAndSummarizeSave(localRaw);
+        const localSum = summarizeSave(localRaw);
         if (!localSum) {
-          if (!opts.silent) logMsg('Nenhum save local válido para enviar.', '#e07a6e');
+          if (!opts.silent) logMsg('Sem save local válido.', '#e07a6e');
           return false;
         }
 
         if (opts.onlyIfChanged && localRaw === lastPushedSaveStr) return true;
 
-        // Safety check for manual push when cloud is newer
-        if (!opts.force && !opts.silent && lastCloudMeta?.summary) {
-          const cTime = lastCloudMeta.summary.lastSavedAt || 0;
-          if (cTime > localSum.lastSavedAt + 5000) {
-            const ok = window.confirm(
-              `O save na nuvem (${fmtDateShort(cTime)}) parece MAIS RECENTE que o local (${fmtDateShort(localSum.lastSavedAt)}).\n\nDeseja sobrescrever a nuvem mesmo assim?`
-            );
-            if (!ok) return false;
-          }
+        const cloudSum = lastCloudMeta?.raw ? summarizeSave(lastCloudMeta.raw) : null;
+        if (!opts.force && !opts.silent && cloudSum && cloudSum.ts > localSum.ts + 5000) {
+          const ok = window.confirm(
+            `A nuvem (${fmtDateShort(cloudSum.ts)}) parece mais recente que o local (${fmtDateShort(localSum.ts)}).\n\nSobrescrever a nuvem?`
+          );
+          if (!ok) return false;
         }
 
-        // Auto-sync safety: never overwrite a real cloud save with a brand-new character
-        if (opts.silent && localSum.isFresh && lastCloudMeta?.summary && !lastCloudMeta.summary.isFresh) {
-          logMsg('Auto-Sync bloqueado: save local parece zerado frente à nuvem.', '#c9a24b');
+        // Prevent accidental auto-overwrite of a larger cloud save with a tiny/fresh local save
+        if (opts.silent && cloudSum && (localSum.isFresh && !cloudSum.isFresh || localSum.size < cloudSum.size * 0.65)) {
+          logMsg('Auto-Sync pausado: save local menor que o da nuvem.', '#c9a24b');
           return false;
         }
 
         cloudSyncBusy = true;
         setCloudVisual('busy', 'Sincronizando...');
         try {
-          const bodyStr = JSON.stringify({
-            files: {
-              [cfg.filename]: { content: localRaw }
-            }
-          });
-          // fetch keepalive fails above 64KB; only use keepalive if safely under 56KB
+          const bodyStr = JSON.stringify({ files: { [cfg.filename]: { content: localRaw } } });
           const useKeepalive = !!(opts.keepalive && bodyStr.length < 56000);
           const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
             method: 'PATCH',
@@ -1408,22 +1185,18 @@
             },
             body: bodyStr
           });
-          if (!res.ok) {
-            if (res.status === 401) throw new Error('Token inválido (401).');
-            if (res.status === 404) throw new Error('Gist não encontrado (404).');
-            throw new Error(`Falha ao gravar no Gist (${res.status}).`);
-          }
+          if (!res.ok) throw new Error(`Erro ao enviar (${res.status}).`);
           lastPushedSaveStr = localRaw;
           cfg.lastSyncAt = Date.now();
           saveCfg();
           lastCloudMeta = { empty: false, raw: localRaw, summary: localSum, updatedAt: Date.now() };
           setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
           renderSaveBoxes();
-          if (!opts.silent) logMsg(`Save enviado para o Gist (${fmtBytes(localRaw.length)}).`, '#4ade80');
+          if (!opts.silent) logMsg(`Save enviado (${fmtBytes(localRaw.length)}).`, '#4ade80');
           return true;
         } catch (err) {
-          setCloudVisual('err', 'Erro Sync');
-          if (!opts.silent) logMsg(err.message || 'Erro ao enviar save.', '#e07a6e');
+          setCloudVisual('err', 'Erro');
+          if (!opts.silent) logMsg(err.message || 'Erro ao enviar.', '#e07a6e');
           return false;
         } finally {
           cloudSyncBusy = false;
@@ -1432,7 +1205,7 @@
 
       async function pullSaveFromGist(opts = {}) {
         if (!hasCloudCfg()) {
-          if (!opts.silent) logMsg('Configure Gist ID e Token primeiro.', '#e07a6e');
+          if (!opts.silent) logMsg('Configure Gist ID e Token.', '#e07a6e');
           return false;
         }
         cloudSyncBusy = true;
@@ -1442,24 +1215,21 @@
           if (!meta || !meta.summary) {
             setCloudVisual('ok', 'Gist vazio');
             renderSaveBoxes();
-            if (!opts.silent) logMsg('O Gist ainda não tem um save válido.', '#c9a24b');
+            if (!opts.silent) logMsg('Gist sem save válido.', '#c9a24b');
             return false;
           }
 
           flushRunningGameSave();
-          const localSum = parseAndSummarizeSave(localStorage.getItem(SAVE_KEY) || '');
-          if (!opts.force && !opts.silent && localSum && localSum.lastSavedAt > meta.summary.lastSavedAt + 5000) {
+          const localSum = summarizeSave(localStorage.getItem(SAVE_KEY) || '');
+          if (!opts.force && !opts.silent && localSum && localSum.ts > meta.summary.ts + 5000) {
             const ok = window.confirm(
-              `Seu save local (${fmtDateShort(localSum.lastSavedAt)}) parece MAIS RECENTE que o da nuvem (${fmtDateShort(meta.summary.lastSavedAt)}).\n\nDeseja sobrescrever o save local?`
+              `O save local (${fmtDateShort(localSum.ts)}) parece mais recente que o da nuvem (${fmtDateShort(meta.summary.ts)}).\n\nSobrescrever o local?`
             );
-            if (!ok) {
-              setCloudVisual('ok', 'Conectado');
-              return false;
-            }
+            if (!ok) { setCloudVisual('ok', 'Conectado'); return false; }
           }
 
           const wasRunning = isGameRunning;
-          if (wasRunning) destroyGameFrame(false); // Do NOT let old iframe overwrite newly pulled save
+          if (wasRunning) destroyGameFrame(false);
 
           localStorage.setItem(SAVE_KEY, meta.raw);
           lastPushedSaveStr = meta.raw;
@@ -1467,15 +1237,13 @@
           saveCfg();
           setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
           renderSaveBoxes();
-          logMsg(`Save baixado da nuvem (${meta.summary.charName}, ${fmtDateShort(meta.summary.lastSavedAt)}).`, '#4ade80');
+          logMsg(`Save baixado (${fmtBytes(meta.raw.length)}).`, '#4ade80');
 
-          if (wasRunning && !opts.noReload) {
-            await launchGame();
-          }
+          if (wasRunning && !opts.noReload) await launchGame();
           return true;
         } catch (err) {
-          setCloudVisual('err', 'Offline / Erro');
-          if (!opts.silent) logMsg(err.message || 'Erro ao baixar save.', '#e07a6e');
+          setCloudVisual('err', 'Offline');
+          if (!opts.silent) logMsg(err.message || 'Erro ao baixar.', '#e07a6e');
           return false;
         } finally {
           cloudSyncBusy = false;
@@ -1484,55 +1252,46 @@
 
       async function smartBootSync() {
         if (!hasCloudCfg() || !cfg.autoSync) {
-          setCloudVisual(hasCloudCfg() ? 'ok' : 'none', hasCloudCfg() ? 'Manual' : 'Não configurado');
+          setCloudVisual(hasCloudCfg() ? 'ok' : 'none', hasCloudCfg() ? 'Manual' : 'Off');
           return;
         }
         setCloudVisual('busy', 'Verificando...');
         try {
           const meta = await fetchCloudGist(4500);
           const localRaw = localStorage.getItem(SAVE_KEY) || '';
-          const localSum = parseAndSummarizeSave(localRaw);
+          const localSum = summarizeSave(localRaw);
 
           if (meta?.summary) {
-            if (!localSum || localSum.isFresh && !meta.summary.isFresh) {
+            if (!localSum || meta.summary.ts > localSum.ts + 4000) {
               localStorage.setItem(SAVE_KEY, meta.raw);
               lastPushedSaveStr = meta.raw;
               cfg.lastSyncAt = Date.now();
               saveCfg();
               setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
-              logMsg('Auto-Sync: save da nuvem restaurado automaticamente.', '#4ade80');
+              logMsg('Auto-Sync: save atualizado da nuvem.', '#4ade80');
               return;
             }
-            if (meta.summary.lastSavedAt > localSum.lastSavedAt + 4000) {
-              localStorage.setItem(SAVE_KEY, meta.raw);
-              lastPushedSaveStr = meta.raw;
-              cfg.lastSyncAt = Date.now();
-              saveCfg();
-              setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
-              logMsg('Auto-Sync: versão mais recente baixada da nuvem.', '#4ade80');
-              return;
-            }
-            if (localSum.lastSavedAt > meta.summary.lastSavedAt + 4000) {
+            if (localSum.ts > meta.summary.ts + 4000 && localSum.size >= meta.summary.size * 0.65) {
               pushSaveToGist({ silent: true, onlyIfChanged: true });
               return;
             }
             lastPushedSaveStr = localRaw;
-            setCloudVisual('ok', 'Atualizado');
-          } else if (localSum && !localSum.isFresh) {
+            setCloudVisual('ok', 'Sync');
+          } else if (localSum) {
             pushSaveToGist({ silent: true });
           } else {
-            setCloudVisual('ok', 'Gist pronto');
+            setCloudVisual('ok', 'Pronto');
           }
         } catch (err) {
           setCloudVisual('err', 'Offline');
-          logMsg(`Boot offline / sem resposta do Gist (${err.name === 'AbortError' ? 'timeout' : err.message}).`, '#c9a24b');
+          logMsg('Modo offline.', '#c9a24b');
         } finally {
           renderSaveBoxes();
         }
       }
 
       /* ======================================================================
-         GAME LAUNCHER (MOUNT FROM INDEXEDDB INTO SAME-ORIGIN IFRAME)
+         LOCAL LAUNCHER (SAME-ORIGIN IFRAME FROM INDEXEDDB)
          ====================================================================== */
       function destroyGameFrame(saveFirst = true) {
         const host = document.getElementById('game-host');
@@ -1542,7 +1301,6 @@
             if (saveFirst && typeof oldFrame.contentWindow.persistSave === 'function') {
               oldFrame.contentWindow.persistSave();
             }
-            // Prevent old unload/pagehide handlers from clobbering freshly pulled saves
             oldFrame.contentWindow.isSimulatingOffline = true;
             oldFrame.contentWindow.persistSave = function () {};
           } catch (e) {}
@@ -1550,7 +1308,7 @@
         if (oldFrame) oldFrame.remove();
         const freshFrame = document.createElement('iframe');
         freshFrame.id = 'game-frame';
-        freshFrame.title = 'Rivenfall Idle RPG';
+        freshFrame.title = 'Rivenfall';
         host.appendChild(freshFrame);
         host.classList.remove('active');
         document.documentElement.classList.remove('game-active');
@@ -1559,8 +1317,8 @@
 
       async function launchGame() {
         const missing = getMissingFiles();
-        if (missing.length > 0) {
-          logMsg(`Faltam arquivos: ${missing.join(', ')}`, '#e07a6e');
+        if (missing.length > 0 || !storedFiles['index.html']) {
+          logMsg(`Faltando: ${missing.join(', ')}`, '#e07a6e');
           showShellOverlay();
           return;
         }
@@ -1570,7 +1328,6 @@
         const htmlRec = storedFiles['index.html'];
         const doc = new DOMParser().parseFromString(htmlRec.content, 'text/html');
 
-        // 1. Inline local CSS files from IndexedDB
         doc.querySelectorAll('link[rel="stylesheet"][href]').forEach((linkEl) => {
           const href = linkEl.getAttribute('href');
           if (!isLocalHref(href)) return;
@@ -1584,13 +1341,11 @@
           }
         });
 
-        // 2. Collect local scripts in exact execution order and remove external src tags
         const scriptOrder = [];
         doc.querySelectorAll('script[src]').forEach((scrEl) => {
           const src = scrEl.getAttribute('src');
           if (!isLocalHref(src)) return;
-          const name = cleanRelName(src);
-          scriptOrder.push(name);
+          scriptOrder.push(cleanRelName(src));
           scrEl.remove();
         });
 
@@ -1604,726 +1359,25 @@
               const iDoc = frame.contentDocument;
               const iWin = frame.contentWindow;
               iWin.addEventListener('error', (ev) => {
-                logMsg(`Erro no jogo: ${ev.message || 'desconhecido'}`, '#e07a6e');
+                logMsg(`Erro: ${ev.message || 'desconhecido'}`, '#e07a6e');
               });
               for (const sName of scriptOrder) {
                 const sRec = storedFiles[sName];
-                if (!sRec) {
-                  logMsg(`Script ausente: ${sName}`, '#e07a6e');
-                  continue;
-                }
+                if (!sRec) { logMsg(`Ausente: ${sName}`, '#e07a6e'); continue; }
                 const sTag = iDoc.createElement('script');
                 sTag.setAttribute('data-local-file', sName);
                 sTag.textContent = sRec.content;
                 iDoc.body.appendChild(sTag);
               }
-              // Inject Option 3 Customizable 1-Line Bottom Dock + Drawer CSS into game iframe
-              const dockCss = iDoc.createElement('style');
-              dockCss.setAttribute('data-local-file', '__shell_dock_css');
-              dockCss.textContent = `
-                #shell-dock-bar {
-                  position: relative;
-                  flex: 0 0 auto;
-                  width: 100%;
-                  max-width: 520px;
-                  padding: 4px 6px;
-                  background: #090807;
-                  border-top: 1.5px solid #4f4030;
-                  display: flex;
-                  align-items: center;
-                  gap: 5px;
-                  z-index: 55;
-                  user-select: none;
-                  -webkit-user-select: none;
-                }
-                #shell-dock-items {
-                  flex: 1 1 auto;
-                  min-width: 0;
-                  display: flex;
-                  align-items: stretch;
-                  gap: 4px;
-                  overflow-x: auto;
-                  scrollbar-width: none;
-                  -webkit-overflow-scrolling: touch;
-                }
-                #shell-dock-items::-webkit-scrollbar { display: none; }
-                #shell-dock-bar button.sd-btn,
-                #shell-dock-drawer button.sd-btn {
-                  font-family: 'Alegreya', Georgia, serif !important;
-                  font-size: 12px !important;
-                  font-weight: 700 !important;
-                  line-height: 1.15 !important;
-                  color: var(--muted) !important;
-                  background: #060605 !important;
-                  border: 1.5px solid #3d3225 !important;
-                  border-image: none !important;
-                  border-radius: 7px 3px 6px 4px / 3px 6px 4px 7px !important;
-                  padding: 4px 6px !important;
-                  display: inline-flex;
-                  align-items: center;
-                  justify-content: center;
-                  gap: 3px;
-                  white-space: nowrap;
-                  overflow: hidden;
-                  text-overflow: ellipsis;
-                  font-variant-numeric: tabular-nums;
-                  box-shadow: none !important;
-                  text-shadow: none !important;
-                  cursor: pointer;
-                }
-                #shell-dock-items button.sd-btn {
-                  flex: 1 1 0;
-                  min-width: 68px;
-                }
-                #shell-dock-bar button.sd-btn strong,
-                #shell-dock-drawer button.sd-btn strong {
-                  color: var(--text);
-                  font-weight: 700;
-                }
-                #shell-dock-bar button.sd-btn.gold,
-                #shell-dock-drawer button.sd-btn.gold { border-color: rgba(154,123,62,0.72) !important; color: var(--gold) !important; }
-                #shell-dock-bar button.sd-btn.gold strong,
-                #shell-dock-drawer button.sd-btn.gold strong { color: #e5be63; }
-                #shell-dock-bar button.sd-btn.green,
-                #shell-dock-drawer button.sd-btn.green { border-color: rgba(99,158,103,0.62) !important; color: var(--green) !important; }
-                #shell-dock-bar button.sd-btn.green strong,
-                #shell-dock-drawer button.sd-btn.green strong { color: #7ec482; }
-                #shell-dock-bar button.sd-btn.purple,
-                #shell-dock-drawer button.sd-btn.purple { border-color: rgba(168,130,196,0.62) !important; color: var(--purple) !important; }
-                #shell-dock-bar button.sd-btn.purple strong,
-                #shell-dock-drawer button.sd-btn.purple strong { color: #c4a0e0; }
-                #shell-dock-bar button.sd-btn.blue,
-                #shell-dock-drawer button.sd-btn.blue { border-color: rgba(110,158,194,0.62) !important; color: var(--accent) !important; }
-                #shell-dock-bar button.sd-btn.blue strong,
-                #shell-dock-drawer button.sd-btn.blue strong { color: #8ec0e6; }
-                #shell-dock-bar button.sd-btn.crimson,
-                #shell-dock-drawer button.sd-btn.crimson { border-color: rgba(224,72,62,0.72) !important; color: #ff8a80 !important; background: rgba(224,72,62,0.10) !important; }
-                #shell-dock-bar button.sd-btn.crimson strong,
-                #shell-dock-drawer button.sd-btn.crimson strong { color: #ff9e96; }
-
-                #shell-dock-more-btn {
-                  flex: 0 0 auto !important;
-                  position: relative;
-                  min-width: 34px !important;
-                  padding: 4px 8px !important;
-                  border-color: var(--border-gold) !important;
-                  background: #14110c !important;
-                  color: var(--gold) !important;
-                  font-size: 13px !important;
-                }
-                #shell-dock-more-btn.open {
-                  background: #241d11 !important;
-                  color: #f5c542 !important;
-                }
-                #shell-dock-more-dot {
-                  position: absolute;
-                  top: 2px;
-                  right: 2px;
-                  width: 6px;
-                  height: 6px;
-                  border-radius: 50%;
-                  background: #c084fc;
-                  display: none;
-                }
-
-                #shell-dock-backdrop {
-                  position: fixed;
-                  inset: 0;
-                  z-index: 54;
-                  background: rgba(0, 0, 0, 0.56);
-                  display: none;
-                }
-                #shell-dock-backdrop.open { display: block; }
-
-                #shell-dock-drawer {
-                  position: fixed;
-                  left: 50%;
-                  transform: translateX(-50%);
-                  bottom: 112px;
-                  width: calc(100% - 16px);
-                  max-width: 504px;
-                  max-height: 62vh;
-                  overflow-y: auto;
-                  -webkit-overflow-scrolling: touch;
-                  overscroll-behavior: contain;
-                  z-index: 56;
-                  background: #0d0b09;
-                  border: 2px solid #9a7b3e;
-                  border-radius: 10px;
-                  padding: 9px;
-                  display: none;
-                  flex-direction: column;
-                  gap: 7px;
-                  box-shadow: 0 -6px 24px rgba(0,0,0,0.85) !important;
-                }
-                #shell-dock-drawer.open { display: flex; }
-
-                .sd-hdr {
-                  display: flex;
-                  align-items: center;
-                  justify-content: space-between;
-                  gap: 6px;
-                }
-                .sd-hdr-title {
-                  font-family: 'MedievalSharp', Georgia, serif;
-                  font-size: 13.5px;
-                  color: #d6b262;
-                  letter-spacing: 0.3px;
-                }
-                .sd-hdr-actions {
-                  display: flex;
-                  align-items: center;
-                  gap: 5px;
-                }
-                .sd-grid {
-                  display: grid;
-                  grid-template-columns: repeat(3, minmax(0, 1fr));
-                  gap: 5px;
-                }
-                .sd-edit-sec {
-                  font-family: 'Chakra Petch', system-ui, sans-serif;
-                  font-size: 10px;
-                  font-weight: 700;
-                  color: var(--muted);
-                  text-transform: uppercase;
-                  letter-spacing: 0.4px;
-                  margin-top: 2px;
-                }
-                .sd-edit-list {
-                  display: flex;
-                  flex-direction: column;
-                  gap: 4px;
-                }
-                .sd-edit-row {
-                  display: flex;
-                  align-items: center;
-                  justify-content: space-between;
-                  gap: 6px;
-                  padding: 4px 7px;
-                  background: #060605;
-                  border: 1px solid #3d3225;
-                  border-radius: 6px;
-                  font-family: 'Alegreya', Georgia, serif;
-                  font-size: 12.5px;
-                  font-weight: 700;
-                  color: var(--text);
-                }
-                .sd-edit-row.pinned {
-                  border-color: rgba(154,123,62,0.7);
-                  background: rgba(201,162,75,0.08);
-                }
-                .sd-edit-ctrls {
-                  display: flex;
-                  align-items: center;
-                  gap: 4px;
-                  flex-shrink: 0;
-                }
-                #shell-dock-drawer button.sd-mini {
-                  font-family: 'Chakra Petch', system-ui, sans-serif !important;
-                  font-size: 10.5px !important;
-                  font-weight: 700 !important;
-                  padding: 2px 7px !important;
-                  border-radius: 5px !important;
-                  border: 1px solid #4f4030 !important;
-                  border-image: none !important;
-                  background: #17140f !important;
-                  color: var(--text) !important;
-                  box-shadow: none !important;
-                  text-shadow: none !important;
-                }
-                #shell-dock-drawer button.sd-mini.gold { border-color: #c9a24b !important; color: #f5c542 !important; }
-                #shell-dock-drawer button.sd-mini.danger { border-color: #b05050 !important; color: #e07a6e !important; }
-                #shell-dock-drawer button.sd-mini.green { border-color: #52825c !important; color: #4ade80 !important; }
-                .sd-empty-note {
-                  font-family: 'Alegreya', Georgia, serif;
-                  font-size: 12px;
-                  color: var(--muted);
-                  text-align: center;
-                  padding: 6px 4px;
-                }
-              `;
-              iDoc.head.appendChild(dockCss);
-
-              // Lightweight HUD + Action + Customizable 1-Line Bottom Dock inside game iframe
-              const bridgeTag = iDoc.createElement('script');
-              bridgeTag.setAttribute('data-local-file', '__shell_hud_bridge');
-              bridgeTag.textContent = `
-                window.__fmtShortMs = function (ms) {
-                  var m = Math.ceil((ms || 0) / 60000);
-                  if (m <= 0) return '<1m';
-                  if (m >= 60) {
-                    var h = Math.floor(m / 60);
-                    var rm = m % 60;
-                    return h + 'h' + (rm > 0 ? rm + 'm' : '');
-                  }
-                  return m + 'm';
-                };
-                window.__shortElixirType = function (itemId, compact) {
-                  var raw = '';
-                  if (typeof getItemMeta === 'function') {
-                    var meta = getItemMeta(itemId);
-                    if (meta && meta.name) raw = meta.name.replace(/^Elixir of\s+/i, '');
-                  }
-                  if (!raw) raw = String(itemId || '').replace(/^elixir_/i, '');
-                  if (!compact) return raw;
-                  var map = {
-                    Fury: 'Fury',
-                    Ironbark: 'Iron',
-                    Swiftness: 'Swift',
-                    Fortune: 'Fort',
-                    Brutality: 'Brut'
-                  };
-                  return map[raw] || (raw.length > 5 ? raw.slice(0, 5) : raw);
-                };
-                window.__getShellHud = function () {
-                  try {
-                    var cp = typeof getPlayerCombatPower === 'function' ? getPlayerCombatPower() : null;
-                    var tr = typeof getActiveCardTrial === 'function' ? getActiveCardTrial() : null;
-                    var up = typeof getActiveUniversalPass === 'function' ? getActiveUniversalPass() : null;
-                    var q = typeof getActionQueue === 'function' ? getActionQueue() : [];
-                    var totLv = 0;
-                    if (typeof SKILLS !== 'undefined' && typeof save !== 'undefined' && typeof levelForXp === 'function') {
-                      for (var i = 0; i < SKILLS.length; i++) {
-                        totLv += levelForXp((save.data && save.data.skills && save.data.skills[SKILLS[i].id]) || 0, SKILLS[i].id);
-                      }
-                    }
-                    var ownedCards = (typeof save !== 'undefined' && save.data && save.data.cards && save.data.cards.owned)
-                      ? Object.values(save.data.cards.owned).filter(function (v) { return v > 0; }).length : 0;
-
-                    var merchMs = 0;
-                    if (typeof getMerchantStock === 'function') {
-                      var mst = getMerchantStock();
-                      if (mst && mst.nextRefreshMs) merchMs = mst.nextRefreshMs;
-                    }
-
-                    var slayerTask = (typeof save !== 'undefined' && save.data && save.data.slayer) ? save.data.slayer.task : null;
-                    var slayerProg = (slayerTask && typeof MONSTERS !== 'undefined' && MONSTERS[slayerTask.monsterId])
-                      ? (slayerTask.progress + '/' + slayerTask.target) : null;
-
-                    var maxElx = typeof getMaxElixirSlots === 'function' ? getMaxElixirSlots() : 1;
-                    var elxArr = (typeof save !== 'undefined' && save.data && save.data.elixirs) ? save.data.elixirs.slice(0, maxElx) : [];
-                    var elxIds = [];
-                    var elxRunning = false;
-                    for (var ei = 0; ei < elxArr.length; ei++) {
-                      if (elxArr[ei] && elxArr[ei].itemId) {
-                        elxIds.push(elxArr[ei].itemId);
-                        if (elxArr[ei].remainingMs > 0) elxRunning = true;
-                      }
-                    }
-                    var elxTypesTxt = '';
-                    if (elxIds.length === 1) {
-                      elxTypesTxt = window.__shortElixirType(elxIds[0], false);
-                    } else if (elxIds.length >= 2) {
-                      elxTypesTxt = window.__shortElixirType(elxIds[0], true) + ' • ' + window.__shortElixirType(elxIds[1], true);
-                    }
-
-                    var riftUnlocked = typeof isEndlessRiftUnlocked === 'function' ? isEndlessRiftUnlocked() : false;
-                    var riftBest = (typeof save !== 'undefined' && save.data && save.data.rift) ? (save.data.rift.highestFloor || 0) : 0;
-
-                    var trialTxt = (tr && typeof CARDS_DB !== 'undefined' && CARDS_DB[tr.cardId])
-                      ? (CARDS_DB[tr.cardId].abbr + ' ' + window.__fmtShortMs(tr.remainingMs)) : null;
-                    var upTxt = up
-                      ? ((up.tier === 'ember' ? '★★' : '★') + 'Pass ' + window.__fmtShortMs(up.remainingMs)) : null;
-
-                    return {
-                      cp: cp ? cp.power : 0,
-                      rankName: cp && cp.rank ? cp.rank.name : '',
-                      rankColor: cp && cp.rank ? cp.rank.color : '#c9a24b',
-                      totLv: totLv,
-                      ownedCards: ownedCards,
-                      merchTxt: merchMs > 0 ? window.__fmtShortMs(merchMs) : '',
-                      queueLen: q ? q.length : 0,
-                      slayerProg: slayerProg,
-                      elxEquipped: elxIds.length,
-                      maxElx: maxElx,
-                      elxRunning: elxRunning,
-                      elxTypesTxt: elxTypesTxt,
-                      trialTxt: trialTxt,
-                      upTxt: upTxt,
-                      riftUnlocked: riftUnlocked,
-                      riftBest: riftBest
-                    };
-                  } catch (e) { return null; }
-                };
-
-                window.__runShellAction = function (act) {
-                  try {
-                    var openProfileSub = function (sub) {
-                      if (typeof closeModal === 'function') closeModal();
-                      var navBtns = document.querySelectorAll('nav button');
-                      if (typeof switchTab === 'function') switchTab('profile', navBtns[4] || null);
-                      if (typeof setProfileSubView === 'function') setProfileSubView(sub);
-                    };
-                    if (act === 'profile') openProfileSub('home');
-                    else if (act === 'cp' && typeof openCombatPowerModal === 'function') openCombatPowerModal();
-                    else if (act === 'bonuses' && typeof openPermBonusesModal === 'function') openPermBonusesModal();
-                    else if (act === 'merchant' && typeof openTravelingMerchantModal === 'function') openTravelingMerchantModal();
-                    else if (act === 'queue' && typeof openActionQueueModal === 'function') openActionQueueModal();
-                    else if (act === 'stats' && typeof openSessionOverviewModal === 'function') openSessionOverviewModal();
-                    else if (act === 'slayer' && typeof openSlayerTaskModal === 'function') openSlayerTaskModal();
-                    else if (act === 'elixirs' && typeof openElixirPicker === 'function') openElixirPicker();
-                    else if (act === 'loadouts' && typeof openLoadoutPicker === 'function') openLoadoutPicker('combat');
-                    else if (act === 'pass_or_rift') {
-                      var up = typeof getActiveUniversalPass === 'function' ? getActiveUniversalPass() : null;
-                      var tr = typeof getActiveCardTrial === 'function' ? getActiveCardTrial() : null;
-                      if (up && typeof openUniversalPassStatusModal === 'function') openUniversalPassStatusModal();
-                      else if (tr && tr.cardId && typeof openCardInfoModal === 'function') openCardInfoModal(tr.cardId);
-                      else if (typeof openEndlessRiftModal === 'function') openEndlessRiftModal();
-                    }
-                    else if (act === 'skills') openProfileSub('skills');
-                    else if (act === 'cards') openProfileSub('cardbook');
-                    else if (act === 'masteries') openProfileSub('masteries');
-                    else if (act === 'wiki') openProfileSub('wiki');
-                  } catch (e) {}
-                };
-
-                // Option 3: Customizable 1-Line Bottom Dock + Expandable Drawer (+) with live show/hide & reorder
-                (function initShellDock() {
-                  var DOCK_KEY = 'rivenfall_shell_dock_pinned_v1';
-                  var ALL_IDS = [
-                    'bonuses', 'merchant', 'slayer', 'elixirs',
-                    'queue', 'stats', 'loadouts', 'pass_or_rift',
-                    'skills', 'cards', 'masteries', 'wiki'
-                  ];
-                  var DEFAULT_PINNED = ['bonuses', 'merchant', 'slayer', 'elixirs'];
-                  var STATIC_NAMES = {
-                    bonuses: '✦ Bonuses',
-                    merchant: 'Merchant',
-                    slayer: 'Slayer',
-                    elixirs: 'Elixirs',
-                    queue: 'Queue',
-                    stats: 'Stats',
-                    loadouts: 'Loadouts',
-                    pass_or_rift: 'Trial / Rift',
-                    skills: 'Skills',
-                    cards: 'Cards',
-                    masteries: 'Masteries',
-                    wiki: 'Wiki'
-                  };
-
-                  var drawerOpen = false;
-                  var editMode = false;
-                  var lastRenderKey = '';
-
-                  function loadPinned() {
-                    try {
-                      var raw = localStorage.getItem(DOCK_KEY);
-                      if (raw) {
-                        var arr = JSON.parse(raw);
-                        if (Array.isArray(arr)) {
-                          var clean = arr.filter(function (id, idx) {
-                            return ALL_IDS.indexOf(id) !== -1 && arr.indexOf(id) === idx;
-                          });
-                          return clean;
-                        }
-                      }
-                    } catch (e) {}
-                    return DEFAULT_PINNED.slice();
-                  }
-
-                  var pinnedIds = loadPinned();
-
-                  function savePinned() {
-                    try { localStorage.setItem(DOCK_KEY, JSON.stringify(pinnedIds)); } catch (e) {}
-                  }
-
-                  function getBtnView(id, hud) {
-                    hud = hud || {};
-                    if (id === 'bonuses') return { cls: 'gold', html: '✦ <strong>Bonuses</strong>' };
-                    if (id === 'merchant') return { cls: 'gold', html: hud.merchTxt ? ('Merchant <strong>' + hud.merchTxt + '</strong>') : '<strong>Merchant</strong>' };
-                    if (id === 'queue') return { cls: hud.queueLen > 0 ? 'gold' : 'blue', html: 'Queue <strong>(' + (hud.queueLen || 0) + ')</strong>' };
-                    if (id === 'stats') return { cls: '', html: '<strong>Stats</strong>' };
-                    if (id === 'slayer') return { cls: hud.slayerProg ? 'green' : '', html: hud.slayerProg ? ('Slayer <strong>' + hud.slayerProg + '</strong>') : '<strong>Slayer</strong>' };
-                    if (id === 'elixirs') return { cls: hud.elxTypesTxt ? 'purple' : '', html: hud.elxTypesTxt ? ('<strong>' + hud.elxTypesTxt + '</strong>') : ('Elixirs <strong>0/' + (hud.maxElx || 1) + '</strong>') };
-                    if (id === 'loadouts') return { cls: '', html: '<strong>Loadouts</strong>' };
-                    if (id === 'pass_or_rift') {
-                      if (hud.upTxt) return { cls: 'crimson', html: '<strong>' + hud.upTxt + '</strong>' };
-                      if (hud.trialTxt) return { cls: 'purple', html: 'Trial <strong>' + hud.trialTxt + '</strong>' };
-                      if (hud.riftUnlocked) return { cls: 'purple', html: 'Rift <strong>F' + (hud.riftBest || 0) + '</strong>' };
-                      return { cls: '', html: '<strong>Rift</strong>' };
-                    }
-                    if (id === 'skills') return { cls: '', html: 'Skills <strong>' + (hud.totLv || '—') + '</strong>' };
-                    if (id === 'cards') return { cls: '', html: 'Cards <strong>' + (hud.ownedCards != null ? hud.ownedCards : '—') + '/77</strong>' };
-                    if (id === 'masteries') return { cls: '', html: '<strong>Masteries</strong>' };
-                    if (id === 'wiki') return { cls: '', html: '<strong>Wiki</strong>' };
-                    return { cls: '', html: '<strong>' + id + '</strong>' };
-                  }
-
-                  var navEl = document.querySelector('nav');
-                  if (!navEl) return;
-
-                  var dockBar = document.createElement('div');
-                  dockBar.id = 'shell-dock-bar';
-                  dockBar.innerHTML = '<div id="shell-dock-items"></div><button type="button" class="sd-btn" id="shell-dock-more-btn" title="Mais atalhos / Editar barra">+<span id="shell-dock-more-dot"></span></button>';
-                  navEl.insertAdjacentElement('beforebegin', dockBar);
-
-                  var backdrop = document.createElement('div');
-                  backdrop.id = 'shell-dock-backdrop';
-                  document.body.appendChild(backdrop);
-
-                  var drawer = document.createElement('div');
-                  drawer.id = 'shell-dock-drawer';
-                  document.body.appendChild(drawer);
-
-                  function positionDrawer() {
-                    var navH = navEl.getBoundingClientRect().height || 74;
-                    var dockH = dockBar.getBoundingClientRect().height || 38;
-                    drawer.style.bottom = Math.round(navH + dockH + 6) + 'px';
-                  }
-
-                  function closeDrawer() {
-                    drawerOpen = false;
-                    editMode = false;
-                    drawer.classList.remove('open');
-                    backdrop.classList.remove('open');
-                    var mb = document.getElementById('shell-dock-more-btn');
-                    if (mb) {
-                      mb.classList.remove('open');
-                      mb.firstChild.nodeValue = '+';
-                    }
-                  }
-
-                  function openDrawer() {
-                    positionDrawer();
-                    drawerOpen = true;
-                    drawer.classList.add('open');
-                    backdrop.classList.add('open');
-                    var mb = document.getElementById('shell-dock-more-btn');
-                    if (mb) {
-                      mb.classList.add('open');
-                      mb.firstChild.nodeValue = '✕';
-                    }
-                    renderDrawer(true);
-                  }
-
-                  backdrop.onclick = closeDrawer;
-                  document.getElementById('shell-dock-more-btn').onclick = function () {
-                    if (drawerOpen) closeDrawer();
-                    else openDrawer();
-                  };
-
-                  function renderDockBar(hud) {
-                    var itemsEl = document.getElementById('shell-dock-items');
-                    if (!itemsEl) return;
-                    if (!pinnedIds.length) {
-                      itemsEl.innerHTML = '<span style="font-size:11.5px;color:var(--muted);padding:0 6px;align-self:center;">Toque em + para escolher atalhos</span>';
-                    } else {
-                      var frag = '';
-                      for (var i = 0; i < pinnedIds.length; i++) {
-                        var id = pinnedIds[i];
-                        var v = getBtnView(id, hud);
-                        frag += '<button type="button" class="sd-btn ' + v.cls + '" data-sd-act="' + id + '">' + v.html + '</button>';
-                      }
-                      itemsEl.innerHTML = frag;
-                      var btns = itemsEl.querySelectorAll('button[data-sd-act]');
-                      for (var b = 0; b < btns.length; b++) {
-                        btns[b].onclick = function () {
-                          var act = this.getAttribute('data-sd-act');
-                          if (drawerOpen) closeDrawer();
-                          window.__runShellAction(act);
-                        };
-                      }
-                    }
-
-                    // Show purple dot on "+" if there's an active Trial/Pass or queued items hidden inside
-                    var dot = document.getElementById('shell-dock-more-dot');
-                    if (dot && hud) {
-                      var hasHiddenAlert = (pinnedIds.indexOf('pass_or_rift') === -1 && (hud.upTxt || hud.trialTxt))
-                        || (pinnedIds.indexOf('queue') === -1 && (hud.queueLen || 0) > 0);
-                      dot.style.display = hasHiddenAlert ? 'block' : 'none';
-                    }
-                  }
-
-                  function renderDrawer(force) {
-                    if (!drawerOpen && !force) return;
-                    var hud = window.__getShellHud ? window.__getShellHud() : {};
-                    var hiddenIds = ALL_IDS.filter(function (id) { return pinnedIds.indexOf(id) === -1; });
-
-                    if (!editMode) {
-                      var gridHtml = hiddenIds.length
-                        ? '<div class="sd-grid">' + hiddenIds.map(function (id) {
-                            var v = getBtnView(id, hud);
-                            return '<button type="button" class="sd-btn ' + v.cls + '" data-sd-act="' + id + '">' + v.html + '</button>';
-                          }).join('') + '</div>'
-                        : '<div class="sd-empty-note">Todos os 12 atalhos já estão visíveis na barra.</div>';
-
-                      drawer.innerHTML =
-                        '<div class="sd-hdr">' +
-                          '<span class="sd-hdr-title">Atalhos (' + hiddenIds.length + ' ocultos)</span>' +
-                          '<div class="sd-hdr-actions">' +
-                            '<button type="button" class="sd-mini gold" id="sd-toggle-edit">✎ Editar barra</button>' +
-                          '</div>' +
-                        '</div>' +
-                        gridHtml;
-
-                      var editBtn = drawer.querySelector('#sd-toggle-edit');
-                      if (editBtn) editBtn.onclick = function () { editMode = true; renderDrawer(true); };
-                      var actBtns = drawer.querySelectorAll('button[data-sd-act]');
-                      for (var i = 0; i < actBtns.length; i++) {
-                        actBtns[i].onclick = function () {
-                          var act = this.getAttribute('data-sd-act');
-                          closeDrawer();
-                          window.__runShellAction(act);
-                        };
-                      }
-                    } else {
-                      var pinnedRows = pinnedIds.length
-                        ? pinnedIds.map(function (id, idx) {
-                            var v = getBtnView(id, hud);
-                            return '<div class="sd-edit-row pinned">' +
-                              '<span>' + v.html + '</span>' +
-                              '<div class="sd-edit-ctrls">' +
-                                '<button type="button" class="sd-mini" data-sd-mv="' + idx + ':-1"' + (idx === 0 ? ' disabled' : '') + '>◀</button>' +
-                                '<button type="button" class="sd-mini" data-sd-mv="' + idx + ':1"' + (idx === pinnedIds.length - 1 ? ' disabled' : '') + '>▶</button>' +
-                                '<button type="button" class="sd-mini danger" data-sd-hide="' + id + '">Ocultar</button>' +
-                              '</div>' +
-                            '</div>';
-                          }).join('')
-                        : '<div class="sd-empty-note">Nenhum atalho na barra. Toque em "+ Mostrar" abaixo.</div>';
-
-                      var hiddenRows = hiddenIds.length
-                        ? hiddenIds.map(function (id) {
-                            return '<div class="sd-edit-row">' +
-                              '<span>' + (STATIC_NAMES[id] || id) + '</span>' +
-                              '<div class="sd-edit-ctrls">' +
-                                '<button type="button" class="sd-mini green" data-sd-show="' + id + '">+ Mostrar</button>' +
-                              '</div>' +
-                            '</div>';
-                          }).join('')
-                        : '<div class="sd-empty-note">Nenhum atalho oculto.</div>';
-
-                      drawer.innerHTML =
-                        '<div class="sd-hdr">' +
-                          '<span class="sd-hdr-title">Editar Barra</span>' +
-                          '<div class="sd-hdr-actions">' +
-                            '<button type="button" class="sd-mini" id="sd-reset-btn">Padrão</button>' +
-                            '<button type="button" class="sd-mini gold" id="sd-done-edit">✓ Pronto</button>' +
-                          '</div>' +
-                        '</div>' +
-                        '<div class="sd-edit-sec">Na barra (' + pinnedIds.length + ')</div>' +
-                        '<div class="sd-edit-list">' + pinnedRows + '</div>' +
-                        '<div class="sd-edit-sec">Ocultos em + (' + hiddenIds.length + ')</div>' +
-                        '<div class="sd-edit-list">' + hiddenRows + '</div>';
-
-                      drawer.querySelector('#sd-done-edit').onclick = function () { editMode = false; renderDrawer(true); };
-                      drawer.querySelector('#sd-reset-btn').onclick = function () {
-                        pinnedIds = DEFAULT_PINNED.slice();
-                        savePinned();
-                        lastRenderKey = '';
-                        window.__refreshShellDock(true);
-                        renderDrawer(true);
-                      };
-                      drawer.querySelectorAll('[data-sd-hide]').forEach(function (btn) {
-                        btn.onclick = function () {
-                          var id = this.getAttribute('data-sd-hide');
-                          pinnedIds = pinnedIds.filter(function (x) { return x !== id; });
-                          savePinned();
-                          lastRenderKey = '';
-                          window.__refreshShellDock(true);
-                          renderDrawer(true);
-                        };
-                      });
-                      drawer.querySelectorAll('[data-sd-show]').forEach(function (btn) {
-                        btn.onclick = function () {
-                          var id = this.getAttribute('data-sd-show');
-                          if (pinnedIds.indexOf(id) === -1) pinnedIds.push(id);
-                          savePinned();
-                          lastRenderKey = '';
-                          window.__refreshShellDock(true);
-                          renderDrawer(true);
-                        };
-                      });
-                      drawer.querySelectorAll('[data-sd-mv]').forEach(function (btn) {
-                        btn.onclick = function () {
-                          var parts = this.getAttribute('data-sd-mv').split(':');
-                          var idx = parseInt(parts[0], 10);
-                          var dir = parseInt(parts[1], 10);
-                          var nxt = idx + dir;
-                          if (nxt < 0 || nxt >= pinnedIds.length) return;
-                          var tmp = pinnedIds[idx];
-                          pinnedIds[idx] = pinnedIds[nxt];
-                          pinnedIds[nxt] = tmp;
-                          savePinned();
-                          lastRenderKey = '';
-                          window.__refreshShellDock(true);
-                          renderDrawer(true);
-                        };
-                      });
-                    }
-                  }
-
-                  window.__refreshShellDock = function (force) {
-                    var hud = window.__getShellHud ? window.__getShellHud() : null;
-                    if (!hud) return;
-                    var key = pinnedIds.join(',') + '|' + hud.merchTxt + '|' + hud.queueLen + '|' + (hud.slayerProg || '') + '|' + (hud.elxTypesTxt || '') + '|' + hud.maxElx + '|' + (hud.upTxt || '') + '|' + (hud.trialTxt || '') + '|' + hud.riftUnlocked + '|' + hud.riftBest + '|' + hud.totLv + '|' + hud.ownedCards;
-                    if (!force && key === lastRenderKey) return;
-                    lastRenderKey = key;
-                    renderDockBar(hud);
-                    if (drawerOpen && !editMode) renderDrawer(true);
-                  };
-
-                  window.__refreshShellDock(true);
-                })();
-
-                // iOS Safari anti-rubber-band guard (stops elastic overscroll at top/bottom edges & non-scroll areas)
-                (function () {
-                  var startY = 0;
-                  var scrollEl = null;
-                  var isHorizDock = false;
-                  function findScrollable(node) {
-                    var el = node;
-                    while (el && el !== document.body && el !== document.documentElement) {
-                      if (el.nodeType === 1) {
-                        if (el.id === 'shell-dock-items' && el.scrollWidth > el.clientWidth + 1) {
-                          isHorizDock = true;
-                          return el;
-                        }
-                        var st = window.getComputedStyle(el);
-                        var oy = st.overflowY;
-                        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
-                          return el;
-                        }
-                      }
-                      el = el.parentNode;
-                    }
-                    return null;
-                  }
-                  document.addEventListener('touchstart', function (e) {
-                    isHorizDock = false;
-                    if (!e.touches || e.touches.length !== 1) { scrollEl = null; return; }
-                    var t = e.target;
-                    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { scrollEl = 'input'; return; }
-                    startY = e.touches[0].clientY;
-                    scrollEl = findScrollable(t);
-                  }, { passive: true });
-                  document.addEventListener('touchmove', function (e) {
-                    if (!e.touches || e.touches.length !== 1 || scrollEl === 'input' || isHorizDock) return;
-                    if (!scrollEl) {
-                      e.preventDefault();
-                      return;
-                    }
-                    var curY = e.touches[0].clientY;
-                    var dy = curY - startY;
-                    startY = curY;
-                    var atTop = scrollEl.scrollTop <= 0;
-                    var atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 1;
-                    if ((atTop && dy > 0) || (atBottom && dy < 0)) {
-                      e.preventDefault();
-                    }
-                  }, { passive: false });
-                })();
-              `;
-              iDoc.body.appendChild(bridgeTag);
-
               isGameRunning = true;
               document.documentElement.classList.add('game-active');
               hideShellOverlay();
               renderFilesUI();
               renderSaveBoxes();
-              updateShellTopbarHud();
-              logMsg(`Jogo iniciado localmente (${scriptOrder.length} scripts).`, '#4ade80');
+              updateShellTopbar();
+              logMsg(`Carregado (${scriptOrder.length} scripts).`, '#4ade80');
             } catch (err) {
-              logMsg(`Falha ao iniciar jogo: ${err.message}`, '#e07a6e');
+              logMsg(`Falha ao abrir: ${err.message}`, '#e07a6e');
               showShellOverlay();
             }
             resolve();
@@ -2348,50 +1402,34 @@
       }
 
       /* ======================================================================
-         SLIM 1-LINE TOP SHELL BAR + SYNC WITH IN-GAME CUSTOMIZABLE DOCK
+         TOPBAR BRIDGE (GENERIC CONTRACT WITH LOCAL APP)
          ====================================================================== */
-      function runGameAction(act) {
+      function updateShellTopbar() {
         if (!isGameRunning) return;
+        const btn = document.getElementById('tb-status-btn');
+        if (!btn) return;
         const frame = document.getElementById('game-frame');
         try {
-          if (frame?.contentWindow && typeof frame.contentWindow.__runShellAction === 'function') {
-            frame.contentWindow.__runShellAction(act);
-          }
-        } catch (e) {}
-      }
-
-      function updateShellTopbarHud() {
-        if (!isGameRunning) return;
-        const frame = document.getElementById('game-frame');
-        let hud = null;
-        try {
-          if (frame?.contentWindow) {
-            if (typeof frame.contentWindow.__getShellHud === 'function') {
-              hud = frame.contentWindow.__getShellHud();
-            }
-            if (typeof frame.contentWindow.__refreshShellDock === 'function') {
-              frame.contentWindow.__refreshShellDock(false);
+          if (frame?.contentWindow && typeof frame.contentWindow.__getShellTopStatus === 'function') {
+            const st = frame.contentWindow.__getShellTopStatus();
+            if (st && st.text) {
+              btn.textContent = st.text;
+              btn.style.color = st.color || 'var(--gold)';
+              btn.classList.add('visible');
+              return;
             }
           }
         } catch (e) {}
-        if (!hud) return;
-
-        const cpBtn = document.getElementById('tb-cp-btn');
-        if (cpBtn) {
-          cpBtn.style.color = hud.rankColor || 'var(--gold)';
-          cpBtn.textContent = hud.rankName ? `⚔ ${hud.rankName} • ${fmtNum(hud.cp)}` : `⚔ ${fmtNum(hud.cp)} CP`;
-        }
+        btn.classList.remove('visible');
       }
 
-      function initTopbarEvents() {
+      function initTopbar() {
         const isStandalone = window.navigator.standalone === true
           || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
         if (isStandalone) document.documentElement.classList.add('ios-standalone');
 
         const topbarEl = document.getElementById('shell-topbar');
-        if (topbarEl) {
-          topbarEl.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
-        }
+        if (topbarEl) topbarEl.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
         document.getElementById('tb-cloud-btn').onclick = () => showShellOverlay();
         document.getElementById('tb-sync-btn').onclick = () => {
@@ -2404,17 +1442,20 @@
           pushSaveToGist({ silent: false });
         };
 
-        document.getElementById('tb-brand-btn').onclick = () => runGameAction('profile');
-        document.getElementById('tb-cp-btn').onclick = () => runGameAction('cp');
+        document.getElementById('tb-brand-btn').onclick = () => {
+          const frame = document.getElementById('game-frame');
+          try { frame?.contentWindow?.__onShellBrandClick?.(); } catch (e) {}
+        };
+        document.getElementById('tb-status-btn').onclick = () => {
+          const frame = document.getElementById('game-frame');
+          try { frame?.contentWindow?.__onShellStatusClick?.(); } catch (e) {}
+        };
 
         setInterval(() => {
-          if (isGameRunning && !document.hidden) updateShellTopbarHud();
+          if (isGameRunning && !document.hidden) updateShellTopbar();
         }, 1000);
       }
 
-      /* ======================================================================
-         IOS APPLE-TOUCH-ICON PNG GENERATOR (CRISP PIXEL ART ON HOME SCREEN)
-         ====================================================================== */
       function upgradeAppleTouchIcon() {
         const img = new Image();
         img.onload = () => {
@@ -2432,9 +1473,6 @@
         img.src = './icon.svg';
       }
 
-      /* ======================================================================
-         UI EVENT BINDINGS & LIFECYCLE HOOKS
-         ====================================================================== */
       function bindUI() {
         const chkLaunch = document.getElementById('chk-auto-launch');
         const chkSync = document.getElementById('chk-auto-sync');
@@ -2463,39 +1501,27 @@
         const dropzone = document.getElementById('dropzone');
 
         dropzone.onclick = () => fileInput.click();
-        fileInput.onchange = async () => {
-          await handleUploadedFiles(fileInput.files);
-          fileInput.value = '';
-        };
+        fileInput.onchange = async () => { await handleUploadedFiles(fileInput.files); fileInput.value = ''; };
         document.getElementById('btn-pick-folder').onclick = () => folderInput.click();
-        folderInput.onchange = async () => {
-          await handleUploadedFiles(folderInput.files);
-          folderInput.value = '';
-        };
+        folderInput.onchange = async () => { await handleUploadedFiles(folderInput.files); folderInput.value = ''; };
 
         ['dragenter', 'dragover'].forEach((ev) => {
-          dropzone.addEventListener(ev, (e) => {
-            e.preventDefault();
-            dropzone.classList.add('dragover');
-          });
+          dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
         });
         ['dragleave', 'drop'].forEach((ev) => {
-          dropzone.addEventListener(ev, (e) => {
-            e.preventDefault();
-            dropzone.classList.remove('dragover');
-          });
+          dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); });
         });
         dropzone.addEventListener('drop', (e) => {
           if (e.dataTransfer?.files?.length) handleUploadedFiles(e.dataTransfer.files);
         });
 
         document.getElementById('btn-clear-files').onclick = async () => {
-          if (!window.confirm('Remover os arquivos do jogo salvos neste aparelho?\n(Seu save NÃO será apagado.)')) return;
+          if (!window.confirm('Limpar arquivos locais? (Seu save permanece salvo.)')) return;
           if (isGameRunning) destroyGameFrame(true);
           await idbClear();
           storedFiles = Object.create(null);
           renderFilesUI();
-          logMsg('Arquivos locais limpos. Save preservado.', '#c9a24b');
+          logMsg('Arquivos locais limpos.', '#c9a24b');
         };
 
         document.getElementById('btn-save-cloud-cfg').onclick = async () => {
@@ -2504,41 +1530,29 @@
           cfg.filename = document.getElementById('inp-filename').value.trim() || 'rivenfall_save.json';
           document.getElementById('inp-gist-id').value = cfg.gistId;
           saveCfg();
-          if (!hasCloudCfg()) {
-            setCloudVisual('none', 'Não configurado');
-            logMsg('Informe o Gist ID e o Token para conectar.', '#e07a6e');
-            return;
-          }
+          if (!hasCloudCfg()) { setCloudVisual('none', 'Off'); return; }
           setCloudVisual('busy', 'Testando...');
           try {
-            const meta = await fetchCloudGist(8000);
+            await fetchCloudGist(8000);
             setCloudVisual('ok', 'Conectado');
             renderSaveBoxes();
-            logMsg(meta.summary
-              ? `Conectado! Save na nuvem: ${meta.summary.charName} (${fmtDateShort(meta.summary.lastSavedAt)}).`
-              : 'Conectado ao Gist privado! Pronto para enviar o save.', '#4ade80');
+            logMsg('Gist conectado.', '#4ade80');
           } catch (err) {
             setCloudVisual('err', 'Erro');
-            logMsg(err.message || 'Erro ao testar conexão.', '#e07a6e');
+            logMsg(err.message || 'Erro de conexão.', '#e07a6e');
           }
         };
 
         document.getElementById('btn-check-cloud').onclick = async () => {
-          if (!hasCloudCfg()) {
-            logMsg('Configure Gist ID e Token primeiro.', '#e07a6e');
-            return;
-          }
+          if (!hasCloudCfg()) { logMsg('Configure Gist ID e Token.', '#e07a6e'); return; }
           setCloudVisual('busy', 'Verificando...');
           try {
-            const meta = await fetchCloudGist(8000);
+            await fetchCloudGist(8000);
             setCloudVisual('ok', 'Conectado');
             renderSaveBoxes();
-            logMsg(meta.summary
-              ? `Nuvem: ${meta.summary.charName} • ${fmtNum(meta.summary.coins)}g (${fmtDateShort(meta.summary.lastSavedAt)}).`
-              : 'Gist conectado, mas ainda sem save válido.', '#6e9ec2');
           } catch (err) {
             setCloudVisual('err', 'Erro');
-            logMsg(err.message || 'Erro ao verificar nuvem.', '#e07a6e');
+            logMsg(err.message || 'Erro ao verificar.', '#e07a6e');
           }
         };
 
@@ -2550,43 +1564,33 @@
           const raw = localStorage.getItem(SAVE_KEY) || '';
           const ta = document.getElementById('manual-save-json');
           ta.value = raw;
-          if (!raw) { logMsg('Sem save local para copiar.', '#c9a24b'); return; }
-          try {
-            await navigator.clipboard.writeText(raw);
-            logMsg('Save local copiado para a área de transferência.', '#4ade80');
-          } catch (e) {
-            ta.select();
-            logMsg('Save exibido na caixa acima (selecione e copie).', '#c9a24b');
-          }
+          if (!raw) return;
+          try { await navigator.clipboard.writeText(raw); logMsg('Save copiado.', '#4ade80'); }
+          catch (e) { ta.select(); }
         };
 
         document.getElementById('btn-import-local').onclick = async () => {
           const raw = document.getElementById('manual-save-json').value.trim();
-          const sum = parseAndSummarizeSave(raw);
-          if (!sum) {
-            logMsg('JSON inválido: verifique se copiou o save completo.', '#e07a6e');
-            return;
-          }
+          const sum = summarizeSave(raw);
+          if (!sum) { logMsg('JSON inválido.', '#e07a6e'); return; }
           const wasRunning = isGameRunning;
           if (wasRunning) destroyGameFrame(false);
           localStorage.setItem(SAVE_KEY, raw);
           renderSaveBoxes();
-          logMsg(`Save importado localmente (${sum.charName}, ${fmtNum(sum.coins)}g).`, '#4ade80');
-          if (hasCloudCfg() && cfg.autoSync) {
-            await pushSaveToGist({ silent: false, force: true });
-          }
+          logMsg('Save importado.', '#4ade80');
+          if (hasCloudCfg() && cfg.autoSync) await pushSaveToGist({ silent: false, force: true });
           if (wasRunning) await launchGame();
         };
 
         document.getElementById('btn-download-local').onclick = () => {
           flushRunningGameSave();
           const raw = localStorage.getItem(SAVE_KEY) || '';
-          if (!raw) { logMsg('Sem save local para baixar.', '#c9a24b'); return; }
+          if (!raw) return;
           const blob = new Blob([raw], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `rivenfall_save_${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = `save_${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         };
@@ -2595,14 +1599,12 @@
           document.getElementById('shell-log').innerHTML = '';
         };
 
-        // Periodic background sync every 45s while game is running
-        autoSyncTimer = setInterval(() => {
+        setInterval(() => {
           if (isGameRunning && cfg.autoSync && hasCloudCfg() && !document.hidden) {
             pushSaveToGist({ silent: true, onlyIfChanged: true });
           }
         }, 45000);
 
-        // Lifecycle hooks: flush & sync on background/close, wake game loop on return
         const flushAndBgSync = () => {
           flushRunningGameSave();
           if (cfg.autoSync && hasCloudCfg()) {
@@ -2613,11 +1615,7 @@
         const wakeGameFrame = () => {
           if (!isGameRunning) return;
           const frame = document.getElementById('game-frame');
-          try {
-            if (frame?.contentWindow && typeof frame.contentWindow.runMainLoopStep === 'function') {
-              frame.contentWindow.runMainLoopStep(true);
-            }
-          } catch (e) {}
+          try { frame?.contentWindow?.runMainLoopStep?.(true); } catch (e) {}
         };
 
         document.addEventListener('visibilitychange', () => {
@@ -2630,14 +1628,12 @@
         window.addEventListener('focus', wakeGameFrame);
 
         window.openShellOverlay = showShellOverlay;
+        window.syncShellCloud = () => pushSaveToGist({ silent: false });
       }
 
-      /* ======================================================================
-         BOOT SEQUENCE
-         ====================================================================== */
       async function boot() {
         upgradeAppleTouchIcon();
-        initTopbarEvents();
+        initTopbar();
         bindUI();
 
         if ('serviceWorker' in navigator) {
@@ -2649,33 +1645,28 @@
           const all = await idbGetAll();
           all.forEach((rec) => { storedFiles[rec.name] = rec; });
         } catch (err) {
-          logMsg(`Erro ao abrir IndexedDB: ${err.message}`, '#e07a6e');
+          logMsg(`Erro IndexedDB: ${err.message}`, '#e07a6e');
         }
 
         renderFilesUI();
         renderSaveBoxes();
 
-        const readyToLaunch = getMissingFiles().length === 0;
-        if (readyToLaunch && cfg.autoLaunch) {
+        const ready = getMissingFiles().length === 0 && !!storedFiles['index.html'];
+        if (ready && cfg.autoLaunch) {
           const splash = document.getElementById('boot-splash');
           const splashMsg = document.getElementById('boot-splash-msg');
           splash.classList.add('open');
           if (hasCloudCfg() && cfg.autoSync) {
-            splashMsg.textContent = 'Sincronizando save na nuvem...';
+            splashMsg.textContent = 'Sincronizando...';
             await smartBootSync();
           }
-          splashMsg.textContent = 'Abrindo Rivenfall...';
+          splashMsg.textContent = 'Abrindo...';
           await launchGame();
           splash.classList.remove('open');
+        } else if (hasCloudCfg() && cfg.autoSync) {
+          smartBootSync();
         } else {
-          if (hasCloudCfg() && cfg.autoSync) {
-            smartBootSync();
-          } else {
-            setCloudVisual(hasCloudCfg() ? 'ok' : 'none', hasCloudCfg() ? 'Manual' : 'Não configurado');
-          }
-          logMsg(readyToLaunch
-            ? 'Arquivos prontos. Toque em "Jogar Agora".'
-            : 'Envie os arquivos do jogo para começar.', '#c9a24b');
+          setCloudVisual(hasCloudCfg() ? 'ok' : 'none', hasCloudCfg() ? 'Manual' : 'Off');
         }
       }
 
