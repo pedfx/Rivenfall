@@ -545,8 +545,14 @@
       font-size: 11px;
       line-height: 1.38;
       color: var(--muted);
-      max-height: 110px;
+      min-height: 44px;
+      max-height: 145px;
       overflow-y: auto;
+    }
+
+    #shell-log:empty::before {
+      content: 'Sem eventos.';
+      opacity: 0.6;
     }
 
     #shell-log .log-line {
@@ -714,13 +720,13 @@
         </details>
       </div>
 
-      <details>
-        <summary>Registro</summary>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <div id="shell-log"></div>
-          <button type="button" class="sm" id="btn-clear-log">Limpar log</button>
+      <div class="card">
+        <div class="row-between">
+          <span class="sec-title">Registro</span>
+          <button type="button" class="sm" id="btn-clear-log">Limpar</button>
         </div>
-      </details>
+        <div id="shell-log"></div>
+      </div>
     </div>
   </div>
 
@@ -739,6 +745,14 @@
       let isGameRunning = false;
       let cloudSyncBusy = false;
       let lastPushedSaveStr = '';
+      let lastPushedSaveSig = '';
+
+      function getSaveContentSignature(rawStr) {
+        if (!rawStr) return '';
+        return rawStr
+          .replace(/"lastSavedAt":\d+/g, '"lastSavedAt":0')
+          .replace(/"lastTickAt":\d+/g, '"lastTickAt":0');
+      }
       let lastCloudMeta = null;
 
       function loadCfg() {
@@ -1149,7 +1163,8 @@
           return false;
         }
 
-        if (opts.onlyIfChanged && localRaw === lastPushedSaveStr) return true;
+        const localSig = getSaveContentSignature(localRaw);
+        if (opts.onlyIfChanged && (localRaw === lastPushedSaveStr || (lastPushedSaveSig && localSig === lastPushedSaveSig))) return true;
 
         const cloudSum = lastCloudMeta?.raw ? summarizeSave(lastCloudMeta.raw) : null;
         if (!opts.force && !opts.silent && cloudSum && cloudSum.ts > localSum.ts + 5000) {
@@ -1182,6 +1197,7 @@
           });
           if (!res.ok) throw new Error(`Erro ao enviar (${res.status}).`);
           lastPushedSaveStr = localRaw;
+          lastPushedSaveSig = localSig;
           cfg.lastSyncAt = Date.now();
           saveCfg();
           lastCloudMeta = { empty: false, raw: localRaw, summary: localSum, updatedAt: Date.now() };
@@ -1228,6 +1244,7 @@
 
           localStorage.setItem(SAVE_KEY, meta.raw);
           lastPushedSaveStr = meta.raw;
+          lastPushedSaveSig = getSaveContentSignature(meta.raw);
           cfg.lastSyncAt = Date.now();
           saveCfg();
           setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
@@ -1260,6 +1277,7 @@
             if (!localSum || meta.summary.ts > localSum.ts + 4000) {
               localStorage.setItem(SAVE_KEY, meta.raw);
               lastPushedSaveStr = meta.raw;
+              lastPushedSaveSig = getSaveContentSignature(meta.raw);
               cfg.lastSyncAt = Date.now();
               saveCfg();
               setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
@@ -1271,6 +1289,7 @@
               return;
             }
             lastPushedSaveStr = localRaw;
+            lastPushedSaveSig = getSaveContentSignature(localRaw);
             setCloudVisual('ok', 'Sync');
           } else if (localSum) {
             pushSaveToGist({ silent: true });
@@ -1587,7 +1606,7 @@
           if (isGameRunning && cfg.autoSync && hasCloudCfg() && !document.hidden) {
             pushSaveToGist({ silent: true, onlyIfChanged: true });
           }
-        }, 45000);
+        }, 180000);
 
         const flushAndBgSync = () => {
           flushRunningGameSave();
