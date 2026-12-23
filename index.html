@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rivenfall" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" id="apple-touch-icon-link" href="./apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=MedievalSharp&family=Alegreya:wght@500;600;700&display=swap" />
@@ -545,14 +545,8 @@
       font-size: 11px;
       line-height: 1.38;
       color: var(--muted);
-      min-height: 44px;
-      max-height: 145px;
+      max-height: 110px;
       overflow-y: auto;
-    }
-
-    #shell-log:empty::before {
-      content: 'Sem eventos.';
-      opacity: 0.6;
     }
 
     #shell-log .log-line {
@@ -591,7 +585,7 @@
     <div id="shell-topbar">
       <div class="tb-row">
         <button type="button" class="tb-brand-btn" id="tb-brand-btn">
-          <img src="./icon.svg" alt="Rivenfall" />
+          <img src="./icon.svg?v=2" alt="Rivenfall" />
           <span class="tb-title">Rivenfall</span>
         </button>
         <button type="button" class="tb-status-btn" id="tb-status-btn"></button>
@@ -609,7 +603,7 @@
   </div>
 
   <div id="boot-splash">
-    <img src="./icon.svg" alt="Rivenfall" />
+    <img src="./icon.svg?v=2" alt="Rivenfall" />
     <strong>Rivenfall</strong>
     <span id="boot-splash-msg">Carregando...</span>
   </div>
@@ -618,7 +612,7 @@
     <div class="shell-wrap">
       <div class="shell-header">
         <div class="brand">
-          <img src="./icon.svg" alt="Rivenfall" />
+          <img src="./icon.svg?v=2" alt="Rivenfall" />
           <div>
             <h1>Rivenfall</h1>
             <div class="sub">Local • Gist</div>
@@ -720,13 +714,13 @@
         </details>
       </div>
 
-      <div class="card">
-        <div class="row-between">
-          <span class="sec-title">Registro</span>
-          <button type="button" class="sm" id="btn-clear-log">Limpar</button>
+      <details>
+        <summary>Registro</summary>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div id="shell-log"></div>
+          <button type="button" class="sm" id="btn-clear-log">Limpar log</button>
         </div>
-        <div id="shell-log"></div>
-      </div>
+      </details>
     </div>
   </div>
 
@@ -1458,20 +1452,24 @@
       }
 
       function upgradeAppleTouchIcon() {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const c = document.createElement('canvas');
-            c.width = 180;
-            c.height = 180;
-            const ctx = c.getContext('2d');
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(img, 0, 0, 180, 180);
-            const link = document.getElementById('apple-touch-icon-link');
-            if (link) link.href = c.toDataURL('image/png');
-          } catch (e) {}
+        const probe = new Image();
+        probe.onerror = () => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const c = document.createElement('canvas');
+              c.width = 180;
+              c.height = 180;
+              const ctx = c.getContext('2d');
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(img, 0, 0, 180, 180);
+              const link = document.getElementById('apple-touch-icon-link');
+              if (link) link.href = c.toDataURL('image/png');
+            } catch (e) {}
+          };
+          img.src = './icon.svg?v=2';
         };
-        img.src = './icon.svg';
+        probe.src = './apple-touch-icon.png?v=2';
       }
 
       function bindUI() {
