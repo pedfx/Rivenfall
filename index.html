@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -551,7 +551,7 @@
     }
 
     #shell-log:empty::before {
-      content: 'Sem eventos.';
+      content: 'No events.';
       opacity: 0.6;
     }
 
@@ -596,12 +596,12 @@
         </button>
         <button type="button" class="tb-status-btn" id="tb-status-btn"></button>
         <div class="tb-actions">
-          <button type="button" class="tb-cloud-btn" id="tb-cloud-btn" title="Arquivos &amp; Cloud Save">
+          <button type="button" class="tb-cloud-btn" id="tb-cloud-btn" title="Files &amp; Cloud Save">
             <span class="tb-dot" id="tb-cloud-dot"></span>
             <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
             <span id="tb-cloud-lbl">Local</span>
           </button>
-          <button type="button" class="tb-sync-btn" id="tb-sync-btn" title="Sincronizar agora"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg></button>
+          <button type="button" class="tb-sync-btn" id="tb-sync-btn" title="Sync now"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg></button>
         </div>
       </div>
     </div>
@@ -611,7 +611,7 @@
   <div id="boot-splash">
     <img src="./icon.svg?v=2" alt="Rivenfall" />
     <strong>Rivenfall</strong>
-    <span id="boot-splash-msg">Carregando...</span>
+    <span id="boot-splash-msg">Loading...</span>
   </div>
 
   <div id="shell-overlay">
@@ -629,12 +629,12 @@
 
       <div class="card gold-border">
         <div class="grid-2" id="launch-btn-row">
-          <button type="button" class="gold" id="btn-launch" disabled><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Jogar</span></button>
-          <button type="button" class="primary" id="btn-return" style="display:none;"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Voltar</span></button>
+          <button type="button" class="gold" id="btn-launch" disabled><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Play</span></button>
+          <button type="button" class="primary" id="btn-return" style="display:none;"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Back</span></button>
         </div>
         <div class="grid-2">
           <label class="toggle-row">
-            <span>Abrir direto</span>
+            <span>Auto-Launch</span>
             <input type="checkbox" id="chk-auto-launch" />
           </label>
           <label class="toggle-row">
@@ -646,15 +646,15 @@
 
       <div class="card">
         <div class="row-between">
-          <span class="sec-title">Arquivos locais</span>
+          <span class="sec-title">Local Files</span>
           <span class="badge purple" id="storage-size-badge">0 KB</span>
         </div>
 
         <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none;" />
 
         <div class="grid-2">
-          <button type="button" class="sm gold" id="btn-pick-folder"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Escolher pasta</span></button>
-          <button type="button" class="sm danger" id="btn-clear-files"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span>Limpar</span></button>
+          <button type="button" class="sm gold" id="btn-pick-folder"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Choose Folder</span></button>
+          <button type="button" class="sm danger" id="btn-clear-files"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span>Clear</span></button>
         </div>
 
         <div class="file-grid" id="file-checklist"></div>
@@ -667,54 +667,54 @@
         </div>
 
         <div class="field">
-          <label for="inp-gist-id">Gist ID ou URL</label>
-          <input type="text" id="inp-gist-id" placeholder="ID ou link do Gist secreto" autocomplete="off" />
+          <label for="inp-gist-id">Gist ID or URL</label>
+          <input type="text" id="inp-gist-id" placeholder="Secret Gist ID or URL" autocomplete="off" />
         </div>
 
         <div class="field">
           <label for="inp-token">Token (gist)</label>
           <div class="row" style="gap:5px;">
             <input type="password" id="inp-token" placeholder="ghp_..." autocomplete="off" style="flex:1;" />
-            <button type="button" class="sm" id="btn-toggle-token" style="flex-shrink:0;">Ver</button>
+            <button type="button" class="sm" id="btn-toggle-token" style="flex-shrink:0;">Show</button>
           </div>
         </div>
 
         <div class="field">
-          <label for="inp-filename">Arquivo</label>
+          <label for="inp-filename">Filename</label>
           <input type="text" id="inp-filename" value="rivenfall_save.json" autocomplete="off" />
         </div>
 
         <div class="grid-2">
-          <button type="button" class="sm primary" id="btn-save-cloud-cfg">Salvar &amp; Testar</button>
-          <button type="button" class="sm" id="btn-check-cloud">Verificar</button>
+          <button type="button" class="sm primary" id="btn-save-cloud-cfg">Save &amp; Test</button>
+          <button type="button" class="sm" id="btn-check-cloud">Check</button>
         </div>
 
         <div class="grid-2">
           <div class="save-box">
             <div class="sb-title"><span class="ico-lbl"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Local</span><span id="local-save-tag">—</span></div>
-            <div class="sb-line" id="local-save-main">Vazio</div>
+            <div class="sb-line" id="local-save-main">Empty</div>
             <div class="sb-muted" id="local-save-sub">—</div>
           </div>
           <div class="save-box">
-            <div class="sb-title"><span class="ico-lbl"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Nuvem</span><span id="cloud-save-tag">—</span></div>
+            <div class="sb-title"><span class="ico-lbl"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Cloud</span><span id="cloud-save-tag">—</span></div>
             <div class="sb-line" id="cloud-save-main">—</div>
             <div class="sb-muted" id="cloud-save-sub">—</div>
           </div>
         </div>
 
         <div class="grid-2">
-          <button type="button" class="sm success" id="btn-push-cloud">↑ Enviar</button>
-          <button type="button" class="sm gold" id="btn-pull-cloud">↓ Baixar</button>
+          <button type="button" class="sm success" id="btn-push-cloud">↑ Upload</button>
+          <button type="button" class="sm gold" id="btn-pull-cloud">↓ Download</button>
         </div>
 
         <details>
           <summary>Backup JSON</summary>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <textarea id="manual-save-json" rows="3" placeholder="Cole o JSON do save aqui..."></textarea>
+            <textarea id="manual-save-json" rows="3" placeholder="Paste save JSON here..."></textarea>
             <div class="grid-3">
-              <button type="button" class="sm" id="btn-copy-local">Copiar</button>
-              <button type="button" class="sm primary" id="btn-import-local">Importar</button>
-              <button type="button" class="sm" id="btn-download-local">Baixar</button>
+              <button type="button" class="sm" id="btn-copy-local">Copy</button>
+              <button type="button" class="sm primary" id="btn-import-local">Import</button>
+              <button type="button" class="sm" id="btn-download-local">Download</button>
             </div>
           </div>
         </details>
@@ -722,8 +722,8 @@
 
       <div class="card">
         <div class="row-between">
-          <span class="sec-title">Registro</span>
-          <button type="button" class="sm" id="btn-clear-log">Limpar</button>
+          <span class="sec-title">Log</span>
+          <button type="button" class="sm" id="btn-clear-log">Clear</button>
         </div>
         <div id="shell-log"></div>
       </div>
@@ -814,7 +814,7 @@
         }
         if (tbLbl) {
           if (state === 'busy') tbLbl.textContent = 'Sync...';
-          else if (state === 'err') tbLbl.textContent = label === 'Offline' ? 'Offline' : 'Erro';
+          else if (state === 'err') tbLbl.textContent = label === 'Offline' ? 'Offline' : 'Error';
           else if (state === 'ok') tbLbl.textContent = label.startsWith('Sync ') ? label.slice(5, 10) : (hasCloudCfg() ? 'Sync' : 'Local');
           else tbLbl.textContent = 'Local';
         }
@@ -964,7 +964,7 @@
           if (!canonical) continue;
           const text = await f.text();
           if (canonical === 'index.html' && text.includes(CFG_KEY)) {
-            logMsg('Ignorado: index.html da própria casca.', '#e07a6e');
+            logMsg('Skipped: shell index.html itself.', '#e07a6e');
             continue;
           }
           if (canonical !== rawName) renamed.push(`${rawName} → ${canonical}`);
@@ -978,8 +978,8 @@
           await idbPutMany(toStore);
           refreshRequiredFilesFromHtml();
           renderFilesUI();
-          logMsg(`Salvos: ${toStore.length} arquivo(s).`, '#4ade80');
-          if (renamed.length) logMsg(`Normalizados: ${renamed.join(', ')}`, '#c9a24b');
+          logMsg(`Saved: ${toStore.length} file(s).`, '#4ade80');
+          if (renamed.length) logMsg(`Normalized: ${renamed.join(', ')}`, '#c9a24b');
         }
       }
 
@@ -1001,11 +1001,11 @@
         launchBtn.disabled = !ready;
 
         if (isGameRunning) {
-          launchBtn.innerHTML = '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg><span>Recarregar</span>';
+          launchBtn.innerHTML = '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg><span>Reload</span>';
           returnBtn.style.display = 'inline-flex';
           btnRow.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
         } else {
-          launchBtn.innerHTML = ready ? '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Jogar</span>' : `Faltam ${missing.length}`;
+          launchBtn.innerHTML = ready ? '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Play</span>' : `Missing ${missing.length}`;
           returnBtn.style.display = 'none';
           btnRow.style.gridTemplateColumns = '1fr';
         }
@@ -1021,7 +1021,7 @@
           const rec = storedFiles[name];
           const el = document.createElement('div');
           el.className = 'file-pill ' + (rec ? 'present' : 'missing');
-          el.innerHTML = `<span class="fname" title="${name}">${name}</span><span class="fmeta">${rec ? `✓ ${fmtBytes(rec.size)}` : 'Faltando'}</span>`;
+          el.innerHTML = `<span class="fname" title="${name}">${name}</span><span class="fmeta">${rec ? `✓ ${fmtBytes(rec.size)}` : 'Missing'}</span>`;
           grid.appendChild(el);
         });
       }
@@ -1051,7 +1051,7 @@
             size: rawStr.length,
             isFresh: false,
             title: `Save (${fmtBytes(rawStr.length)})`,
-            sub: ts ? `Atualizado ${fmtDateShort(ts)}` : 'JSON válido'
+            sub: ts ? `Updated ${fmtDateShort(ts)}` : 'Valid JSON'
           };
         } catch (e) {
           return null;
@@ -1080,8 +1080,8 @@
           lMain.textContent = ls.title;
           lSub.textContent = `${ls.sub} • ${fmtBytes(ls.size)}`;
         } else {
-          lTag.textContent = 'Vazio';
-          lMain.textContent = 'Sem save local';
+          lTag.textContent = 'Empty';
+          lMain.textContent = 'No local save';
           lSub.textContent = '—';
         }
 
@@ -1094,18 +1094,18 @@
           cMain.textContent = cs.title;
           cSub.textContent = `${cs.sub} • ${fmtBytes(cs.size)}`;
         } else if (lastCloudMeta && lastCloudMeta.empty) {
-          cTag.textContent = 'Vazio';
-          cMain.textContent = 'Gist vazio';
-          cSub.textContent = 'Envie seu save local';
+          cTag.textContent = 'Empty';
+          cMain.textContent = 'Empty Gist';
+          cSub.textContent = 'Upload your local save';
         } else {
           cTag.textContent = hasCloudCfg() ? '—' : 'Off';
-          cMain.textContent = hasCloudCfg() ? 'Toque em Verificar' : 'Não configurado';
+          cMain.textContent = hasCloudCfg() ? 'Tap Check' : 'Not configured';
           cSub.textContent = hasCloudCfg() ? cfg.gistId.slice(0, 10) + '…' : '—';
         }
       }
 
       async function fetchCloudGist(timeoutMs = 8000) {
-        if (!hasCloudCfg()) throw new Error('Configure Gist ID e Token.');
+        if (!hasCloudCfg()) throw new Error('Configure Gist ID and Token.');
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
@@ -1119,9 +1119,9 @@
             }
           });
           if (!res.ok) {
-            if (res.status === 401) throw new Error('Token inválido (401).');
-            if (res.status === 404) throw new Error('Gist não encontrado (404).');
-            throw new Error(`Erro API (${res.status}).`);
+            if (res.status === 401) throw new Error('Invalid token (401).');
+            if (res.status === 404) throw new Error('Gist not found (404).');
+            throw new Error(`API error (${res.status}).`);
           }
           const data = await res.json();
           const filesObj = data.files || {};
@@ -1150,7 +1150,7 @@
 
       async function pushSaveToGist(opts = {}) {
         if (!hasCloudCfg()) {
-          if (!opts.silent) logMsg('Configure Gist ID e Token.', '#e07a6e');
+          if (!opts.silent) logMsg('Configure Gist ID and Token.', '#e07a6e');
           return false;
         }
         if (cloudSyncBusy && !opts.keepalive) return false;
@@ -1159,7 +1159,7 @@
         const localRaw = localStorage.getItem(SAVE_KEY) || '';
         const localSum = summarizeSave(localRaw);
         if (!localSum) {
-          if (!opts.silent) logMsg('Sem save local válido.', '#e07a6e');
+          if (!opts.silent) logMsg('No valid local save.', '#e07a6e');
           return false;
         }
 
@@ -1169,19 +1169,19 @@
         const cloudSum = lastCloudMeta?.raw ? summarizeSave(lastCloudMeta.raw) : null;
         if (!opts.force && !opts.silent && cloudSum && cloudSum.ts > localSum.ts + 5000) {
           const ok = window.confirm(
-            `A nuvem (${fmtDateShort(cloudSum.ts)}) parece mais recente que o local (${fmtDateShort(localSum.ts)}).\n\nSobrescrever a nuvem?`
+            `Cloud save (${fmtDateShort(cloudSum.ts)}) looks newer than local (${fmtDateShort(localSum.ts)}).\n\nOverwrite cloud save?`
           );
           if (!ok) return false;
         }
 
         // Prevent accidental auto-overwrite of a larger cloud save with a tiny/fresh local save
         if (opts.silent && cloudSum && (localSum.isFresh && !cloudSum.isFresh || localSum.size < cloudSum.size * 0.65)) {
-          logMsg('Auto-Sync pausado: save local menor que o da nuvem.', '#c9a24b');
+          logMsg('Auto-Sync paused: local save is smaller than cloud.', '#c9a24b');
           return false;
         }
 
         cloudSyncBusy = true;
-        setCloudVisual('busy', 'Sincronizando...');
+        setCloudVisual('busy', 'Syncing...');
         try {
           const bodyStr = JSON.stringify({ files: { [cfg.filename]: { content: localRaw } } });
           const useKeepalive = !!(opts.keepalive && bodyStr.length < 56000);
@@ -1195,7 +1195,7 @@
             },
             body: bodyStr
           });
-          if (!res.ok) throw new Error(`Erro ao enviar (${res.status}).`);
+          if (!res.ok) throw new Error(`Upload error (${res.status}).`);
           lastPushedSaveStr = localRaw;
           lastPushedSaveSig = localSig;
           cfg.lastSyncAt = Date.now();
@@ -1203,11 +1203,11 @@
           lastCloudMeta = { empty: false, raw: localRaw, summary: localSum, updatedAt: Date.now() };
           setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
           renderSaveBoxes();
-          if (!opts.silent) logMsg(`Save enviado (${fmtBytes(localRaw.length)}).`, '#4ade80');
+          if (!opts.silent) logMsg(`Save uploaded (${fmtBytes(localRaw.length)}).`, '#4ade80');
           return true;
         } catch (err) {
-          setCloudVisual('err', 'Erro');
-          if (!opts.silent) logMsg(err.message || 'Erro ao enviar.', '#e07a6e');
+          setCloudVisual('err', 'Error');
+          if (!opts.silent) logMsg(err.message || 'Upload failed.', '#e07a6e');
           return false;
         } finally {
           cloudSyncBusy = false;
@@ -1216,17 +1216,17 @@
 
       async function pullSaveFromGist(opts = {}) {
         if (!hasCloudCfg()) {
-          if (!opts.silent) logMsg('Configure Gist ID e Token.', '#e07a6e');
+          if (!opts.silent) logMsg('Configure Gist ID and Token.', '#e07a6e');
           return false;
         }
         cloudSyncBusy = true;
-        setCloudVisual('busy', 'Baixando...');
+        setCloudVisual('busy', 'Downloading...');
         try {
           const meta = await fetchCloudGist(opts.timeoutMs || 8000);
           if (!meta || !meta.summary) {
-            setCloudVisual('ok', 'Gist vazio');
+            setCloudVisual('ok', 'Empty Gist');
             renderSaveBoxes();
-            if (!opts.silent) logMsg('Gist sem save válido.', '#c9a24b');
+            if (!opts.silent) logMsg('Gist has no valid save.', '#c9a24b');
             return false;
           }
 
@@ -1234,9 +1234,9 @@
           const localSum = summarizeSave(localStorage.getItem(SAVE_KEY) || '');
           if (!opts.force && !opts.silent && localSum && localSum.ts > meta.summary.ts + 5000) {
             const ok = window.confirm(
-              `O save local (${fmtDateShort(localSum.ts)}) parece mais recente que o da nuvem (${fmtDateShort(meta.summary.ts)}).\n\nSobrescrever o local?`
+              `Local save (${fmtDateShort(localSum.ts)}) looks newer than cloud (${fmtDateShort(meta.summary.ts)}).\n\nOverwrite local save?`
             );
-            if (!ok) { setCloudVisual('ok', 'Conectado'); return false; }
+            if (!ok) { setCloudVisual('ok', 'Connected'); return false; }
           }
 
           const wasRunning = isGameRunning;
@@ -1249,13 +1249,13 @@
           saveCfg();
           setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
           renderSaveBoxes();
-          logMsg(`Save baixado (${fmtBytes(meta.raw.length)}).`, '#4ade80');
+          logMsg(`Save downloaded (${fmtBytes(meta.raw.length)}).`, '#4ade80');
 
           if (wasRunning && !opts.noReload) await launchGame();
           return true;
         } catch (err) {
           setCloudVisual('err', 'Offline');
-          if (!opts.silent) logMsg(err.message || 'Erro ao baixar.', '#e07a6e');
+          if (!opts.silent) logMsg(err.message || 'Download failed.', '#e07a6e');
           return false;
         } finally {
           cloudSyncBusy = false;
@@ -1267,7 +1267,7 @@
           setCloudVisual(hasCloudCfg() ? 'ok' : 'none', hasCloudCfg() ? 'Manual' : 'Off');
           return;
         }
-        setCloudVisual('busy', 'Verificando...');
+        setCloudVisual('busy', 'Checking...');
         try {
           const meta = await fetchCloudGist(4500);
           const localRaw = localStorage.getItem(SAVE_KEY) || '';
@@ -1281,7 +1281,7 @@
               cfg.lastSyncAt = Date.now();
               saveCfg();
               setCloudVisual('ok', `Sync ${fmtDateShort(cfg.lastSyncAt).slice(6)}`);
-              logMsg('Auto-Sync: save atualizado da nuvem.', '#4ade80');
+              logMsg('Auto-Sync: save updated from cloud.', '#4ade80');
               return;
             }
             if (localSum.ts > meta.summary.ts + 4000 && localSum.size >= meta.summary.size * 0.65) {
@@ -1294,11 +1294,11 @@
           } else if (localSum) {
             pushSaveToGist({ silent: true });
           } else {
-            setCloudVisual('ok', 'Pronto');
+            setCloudVisual('ok', 'Ready');
           }
         } catch (err) {
           setCloudVisual('err', 'Offline');
-          logMsg('Modo offline.', '#c9a24b');
+          logMsg('Offline mode.', '#c9a24b');
         } finally {
           renderSaveBoxes();
         }
@@ -1332,7 +1332,7 @@
       async function launchGame() {
         const missing = getMissingFiles();
         if (missing.length > 0 || !storedFiles['index.html']) {
-          logMsg(`Faltando: ${missing.join(', ')}`, '#e07a6e');
+          logMsg(`Missing: ${missing.join(', ')}`, '#e07a6e');
           showShellOverlay();
           return;
         }
@@ -1373,11 +1373,11 @@
               const iDoc = frame.contentDocument;
               const iWin = frame.contentWindow;
               iWin.addEventListener('error', (ev) => {
-                logMsg(`Erro: ${ev.message || 'desconhecido'}`, '#e07a6e');
+                logMsg(`Error: ${ev.message || 'unknown'}`, '#e07a6e');
               });
               for (const sName of scriptOrder) {
                 const sRec = storedFiles[sName];
-                if (!sRec) { logMsg(`Ausente: ${sName}`, '#e07a6e'); continue; }
+                if (!sRec) { logMsg(`Missing: ${sName}`, '#e07a6e'); continue; }
                 const sTag = iDoc.createElement('script');
                 sTag.setAttribute('data-local-file', sName);
                 sTag.textContent = sRec.content;
@@ -1389,9 +1389,9 @@
               renderFilesUI();
               renderSaveBoxes();
               updateShellTopbar();
-              logMsg(`Carregado (${scriptOrder.length} scripts).`, '#4ade80');
+              logMsg(`Loaded (${scriptOrder.length} scripts).`, '#4ade80');
             } catch (err) {
-              logMsg(`Falha ao abrir: ${err.message}`, '#e07a6e');
+              logMsg(`Failed to launch: ${err.message}`, '#e07a6e');
               showShellOverlay();
             }
             resolve();
@@ -1508,7 +1508,7 @@
           const btn = document.getElementById('btn-toggle-token');
           const show = inp.type === 'password';
           inp.type = show ? 'text' : 'password';
-          btn.textContent = show ? 'Ocultar' : 'Ver';
+          btn.textContent = show ? 'Hide' : 'Show';
         };
 
         document.getElementById('btn-launch').onclick = () => launchGame();
@@ -1524,7 +1524,7 @@
           await idbClear();
           storedFiles = Object.create(null);
           renderFilesUI();
-          logMsg('Arquivos locais limpos.', '#c9a24b');
+          logMsg('Local files cleared.', '#c9a24b');
         };
 
         document.getElementById('btn-save-cloud-cfg').onclick = async () => {
@@ -1534,28 +1534,28 @@
           document.getElementById('inp-gist-id').value = cfg.gistId;
           saveCfg();
           if (!hasCloudCfg()) { setCloudVisual('none', 'Off'); return; }
-          setCloudVisual('busy', 'Testando...');
+          setCloudVisual('busy', 'Testing...');
           try {
             await fetchCloudGist(8000);
-            setCloudVisual('ok', 'Conectado');
+            setCloudVisual('ok', 'Connected');
             renderSaveBoxes();
-            logMsg('Gist conectado.', '#4ade80');
+            logMsg('Gist connected.', '#4ade80');
           } catch (err) {
-            setCloudVisual('err', 'Erro');
-            logMsg(err.message || 'Erro de conexão.', '#e07a6e');
+            setCloudVisual('err', 'Error');
+            logMsg(err.message || 'Connection error.', '#e07a6e');
           }
         };
 
         document.getElementById('btn-check-cloud').onclick = async () => {
-          if (!hasCloudCfg()) { logMsg('Configure Gist ID e Token.', '#e07a6e'); return; }
-          setCloudVisual('busy', 'Verificando...');
+          if (!hasCloudCfg()) { logMsg('Configure Gist ID and Token.', '#e07a6e'); return; }
+          setCloudVisual('busy', 'Checking...');
           try {
             await fetchCloudGist(8000);
-            setCloudVisual('ok', 'Conectado');
+            setCloudVisual('ok', 'Connected');
             renderSaveBoxes();
           } catch (err) {
-            setCloudVisual('err', 'Erro');
-            logMsg(err.message || 'Erro ao verificar.', '#e07a6e');
+            setCloudVisual('err', 'Error');
+            logMsg(err.message || 'Check failed.', '#e07a6e');
           }
         };
 
@@ -1568,19 +1568,19 @@
           const ta = document.getElementById('manual-save-json');
           ta.value = raw;
           if (!raw) return;
-          try { await navigator.clipboard.writeText(raw); logMsg('Save copiado.', '#4ade80'); }
+          try { await navigator.clipboard.writeText(raw); logMsg('Save copied.', '#4ade80'); }
           catch (e) { ta.select(); }
         };
 
         document.getElementById('btn-import-local').onclick = async () => {
           const raw = document.getElementById('manual-save-json').value.trim();
           const sum = summarizeSave(raw);
-          if (!sum) { logMsg('JSON inválido.', '#e07a6e'); return; }
+          if (!sum) { logMsg('Invalid JSON.', '#e07a6e'); return; }
           const wasRunning = isGameRunning;
           if (wasRunning) destroyGameFrame(false);
           localStorage.setItem(SAVE_KEY, raw);
           renderSaveBoxes();
-          logMsg('Save importado.', '#4ade80');
+          logMsg('Save imported.', '#4ade80');
           if (hasCloudCfg() && cfg.autoSync) await pushSaveToGist({ silent: false, force: true });
           if (wasRunning) await launchGame();
         };
@@ -1648,7 +1648,7 @@
           const all = await idbGetAll();
           all.forEach((rec) => { storedFiles[rec.name] = rec; });
         } catch (err) {
-          logMsg(`Erro IndexedDB: ${err.message}`, '#e07a6e');
+          logMsg(`IndexedDB error: ${err.message}`, '#e07a6e');
         }
 
         renderFilesUI();
@@ -1660,10 +1660,10 @@
           const splashMsg = document.getElementById('boot-splash-msg');
           splash.classList.add('open');
           if (hasCloudCfg() && cfg.autoSync) {
-            splashMsg.textContent = 'Sincronizando...';
+            splashMsg.textContent = 'Syncing...';
             await smartBootSync();
           }
-          splashMsg.textContent = 'Abrindo...';
+          splashMsg.textContent = 'Launching...';
           await launchGame();
           splash.classList.remove('open');
         } else if (hasCloudCfg() && cfg.autoSync) {
